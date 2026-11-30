@@ -34,12 +34,15 @@ export function App() {
 
   useEffect(() => {
     const root = document.documentElement;
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (isDark) {
       root.classList.add('dark');
       localStorage.setItem('portfolio-theme', 'dark');
+      themeMeta?.setAttribute('content', '#140e0b');
     } else {
       root.classList.remove('dark');
       localStorage.setItem('portfolio-theme', 'light');
+      themeMeta?.setAttribute('content', '#ffffff');
     }
   }, [isDark]);
 
@@ -47,7 +50,6 @@ export function App() {
     const { mode, snapshot } = await fetchPublicPortfolio();
     setBackendMode((prevMode) => {
       if (prevMode === 'php' && mode === 'preview') {
-        // Keep existing live MySQL data if a transient reload hiccupped
         return prevMode;
       }
       setPortfolio(snapshot);
@@ -125,10 +127,10 @@ export function App() {
   const skillCategories = groupSkillsByCategory(portfolio.skills);
 
   return (
-    <div className="min-h-screen bg-cream-50 text-cocoa-950 dark:bg-cocoa-950 dark:text-cream-50">
+    <div className="min-h-screen bg-white text-cocoa-950 dark:bg-cocoa-950 dark:text-cream-50">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-cocoa-700 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-cocoa-700 focus:px-4 focus:py-2 focus:text-sm font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-400"
       >
         Skip to main content
       </a>
@@ -141,9 +143,9 @@ export function App() {
 
       <main id="main-content">
         <Hero profile={portfolio.profile} />
+        <ProjectsSection projects={portfolio.projects} />
         <AboutSection profile={portfolio.profile} />
         <SkillsSection categories={skillCategories} />
-        <ProjectsSection projects={portfolio.projects} />
         <ExperienceSection />
         <ContactSection profile={portfolio.profile} backendMode={backendMode} />
       </main>

@@ -3,36 +3,40 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mharc Reinald Rigos — Computer Engineering &amp; Web Developer Portfolio</title>
+    <meta name="theme-color" content="#ffffff" />
+    <title>Mharc Reinald Rigos — Computer Engineering &amp; Web Developer</title>
     <meta
       name="description"
-      content="Portfolio of Mharc Reinald Rigos (Rei) — Computer Engineering student at PUP, web developer, and QA website tester building clean, user-centered software."
+      content="Portfolio of Mharc Reinald Rigos (Rei) — Computer Engineering student at PUP, web developer, and website QA tester."
     />
     <meta name="author" content="Mharc Reinald Rigos" />
-    <meta property="og:title" content="Mharc Reinald Rigos — Developer Portfolio" />
+    <meta property="og:title" content="Mharc Reinald Rigos — Portfolio" />
     <meta
       property="og:description"
-      content="Computer Engineering student & web developer showcasing projects, technical skills, and engineering experience."
+      content="Computer Engineering student and web developer sharing projects, technical skills, and QA experience."
     />
     <meta property="og:type" content="website" />
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap"
       rel="stylesheet"
     />
     <script>
       (() => {
         const stored = localStorage.getItem('portfolio-theme');
         const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        if (stored === 'dark' || (!stored && prefersDark)) {
+        const isDark = stored === 'dark' || (!stored && prefersDark);
+        if (isDark) {
           document.documentElement.classList.add('dark');
+          const meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', '#140e0b');
         }
       })();
     </script>
   </head>
-  <body class="bg-cream-50 text-cocoa-950 antialiased selection:bg-cocoa-700 selection:text-white dark:bg-cocoa-950 dark:text-cream-50">
+  <body class="bg-white text-cocoa-950 antialiased selection:bg-cocoa-700 selection:text-white dark:bg-cocoa-950 dark:text-cream-50">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
