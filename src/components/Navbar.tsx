@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Download, Menu, Moon, Sun, X } from 'lucide-react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
 import { resolveAssetUrl, type PortfolioProfileData } from '../lib/api';
+import { BrandLogo } from './BrandLogo';
 
 const NAV_ITEMS = [
+  { id: 'projects', label: 'Work' },
   { id: 'about', label: 'About' },
   { id: 'skills', label: 'Skills' },
-  { id: 'projects', label: 'Projects' },
   { id: 'experience', label: 'Experience' },
   { id: 'contact', label: 'Contact' },
 ] as const;
@@ -24,42 +25,44 @@ export function Navbar({ profile, isDark, onToggleTheme }: NavbarProps) {
   const resumeHref = resolveAssetUrl(profile.resumeFile);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 16);
-    };
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    const computeActiveSection = () => {
+      const y = window.scrollY;
+      setScrolled(y > 12);
 
-  useEffect(() => {
-    const sections = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(
-      (el): el is HTMLElement => el !== null,
-    );
+      const sections = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(
+        (el): el is HTMLElement => el !== null,
+      );
+      if (sections.length === 0) return;
 
-    if (sections.length === 0) return;
+      const atBottom =
+        window.innerHeight + y >= document.documentElement.scrollHeight - 24;
+      if (atBottom) {
+        setActiveSection(sections[sections.length - 1].id);
+        return;
+      }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target.id) {
-          setActiveSection(visible[0].target.id);
+      const triggerOffset = 140;
+      let current = '';
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= triggerOffset) {
+          current = section.id;
         }
-      },
-      { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.25, 0.5] },
-    );
+      }
+      setActiveSection(current);
+    };
 
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
+    computeActiveSection();
+    window.addEventListener('scroll', computeActiveSection, { passive: true });
+    window.addEventListener('resize', computeActiveSection, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', computeActiveSection);
+      window.removeEventListener('resize', computeActiveSection);
+    };
   }, []);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setMobileOpen(false);
-      }
+      if (event.key === 'Escape') setMobileOpen(false);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -67,37 +70,36 @@ export function Navbar({ profile, isDark, onToggleTheme }: NavbarProps) {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+      className={`fixed inset-x-0 top-0 z-50 border-b border-cream-200 transition-colors duration-200 dark:border-cocoa-800 ${
         scrolled
-          ? 'border-b border-cream-200/90 bg-white/90 shadow-xs backdrop-blur-md dark:border-cocoa-800/90 dark:bg-cocoa-950/90'
-          : 'bg-transparent'
+          ? 'bg-cream-50/95 backdrop-blur-sm dark:bg-cocoa-900/95'
+          : 'bg-cream-50 dark:bg-cocoa-900'
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-18 max-w-[1440px] items-center justify-between gap-6 px-6 sm:px-10 lg:px-14">
         <a
           href="#top"
-          className="group inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-cocoa-950 dark:text-cream-50"
+          aria-label={`${profile.fullName} — Home`}
+          onClick={() => setActiveSection('')}
+          className="inline-flex items-center rounded-sm text-cocoa-950 transition-colors hover:text-cocoa-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50 dark:text-white dark:hover:text-cocoa-200 dark:focus-visible:ring-offset-cocoa-900"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-cocoa-900 text-sm font-extrabold text-cream-50 transition-transform duration-200 group-hover:scale-105 dark:bg-cocoa-600">
-            R<span className="text-cocoa-300 dark:text-cream-100">.</span>
-          </span>
-          <span className="hidden sm:inline">
-            {profile.nickname}{' '}
-            <span className="font-medium text-cocoa-500 dark:text-cocoa-300">Rigos</span>
-          </span>
+          <BrandLogo className="h-6 w-auto" />
+          <span className="sr-only">{profile.fullName}</span>
         </a>
 
-        <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-7 md:flex">
           {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.id;
             return (
               <a
                 key={item.id}
                 href={`#${item.id}`}
-                className={`rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
+                aria-current={isActive ? 'page' : undefined}
+                onClick={() => setActiveSection(item.id)}
+                className={`relative py-1 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50 dark:focus-visible:ring-offset-cocoa-900 ${
                   isActive
-                    ? 'bg-cocoa-100 text-cocoa-800 dark:bg-cocoa-800/80 dark:text-cocoa-200'
-                    : 'text-cocoa-700 hover:bg-cream-100 hover:text-cocoa-950 dark:text-cocoa-200 dark:hover:bg-cocoa-900 dark:hover:text-white'
+                    ? 'font-semibold text-cocoa-950 after:absolute after:inset-x-0 after:-bottom-1 after:h-[2px] after:bg-cocoa-800 dark:text-white dark:after:bg-cocoa-300'
+                    : 'font-medium text-cocoa-700 hover:text-cocoa-950 dark:text-cocoa-200 dark:hover:text-white'
                 }`}
               >
                 {item.label}
@@ -106,62 +108,79 @@ export function Navbar({ profile, isDark, onToggleTheme }: NavbarProps) {
           })}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={onToggleTheme}
             aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-cream-200 bg-white text-cocoa-700 transition-colors hover:border-cocoa-300 hover:bg-cream-100 dark:border-cocoa-800 dark:bg-cocoa-900 dark:text-cocoa-200 dark:hover:border-cocoa-700 dark:hover:bg-cocoa-800"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-cocoa-700 transition-colors hover:bg-cream-100 hover:text-cocoa-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50 dark:text-cocoa-200 dark:hover:bg-cocoa-800 dark:hover:text-white dark:focus-visible:ring-offset-cocoa-900"
           >
-            {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            {isDark ? (
+              <Sun className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Moon className="h-4 w-4" aria-hidden="true" />
+            )}
           </button>
 
           <a
             href={resumeHref}
             download="Mharc_Reinald_Rigos_Resume.pdf"
-            className="hidden items-center gap-1.5 rounded-lg bg-cocoa-800 px-3.5 py-2 text-sm font-semibold text-white transition-all hover:bg-cocoa-700 sm:inline-flex dark:bg-cocoa-500 dark:text-white dark:hover:bg-cocoa-400"
+            className="hidden rounded-md border border-cream-300 bg-white px-3.5 py-1.5 text-sm font-medium text-cocoa-950 transition-colors hover:border-cocoa-600 hover:bg-cream-100/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50 md:inline-flex dark:border-cocoa-700 dark:bg-cocoa-950/60 dark:text-cream-50 dark:hover:border-cocoa-400 dark:hover:bg-cocoa-800 dark:focus-visible:ring-offset-cocoa-900"
           >
-            <Download className="h-4 w-4" />
-            <span>Resume</span>
+            Resume
           </a>
 
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
-            aria-label="Toggle navigation menu"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-cream-200 bg-white text-cocoa-800 md:hidden dark:border-cocoa-800 dark:bg-cocoa-900 dark:text-cocoa-200"
+            aria-controls="mobile-navigation"
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-cocoa-800 transition-colors hover:bg-cream-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50 md:hidden dark:text-cream-100 dark:hover:bg-cocoa-800 dark:focus-visible:ring-offset-cocoa-900"
           >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {mobileOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
           </button>
         </div>
       </div>
 
       {mobileOpen && (
-        <div className="border-b border-cream-200 bg-white/95 px-4 pb-5 pt-2 shadow-lg backdrop-blur-md md:hidden dark:border-cocoa-800 dark:bg-cocoa-950/95">
-          <nav aria-label="Mobile" className="flex flex-col gap-1">
-            {NAV_ITEMS.map((item) => (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                onClick={() => setMobileOpen(false)}
-                className={`rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-                  activeSection === item.id
-                    ? 'bg-cocoa-100 text-cocoa-800 dark:bg-cocoa-800/80 dark:text-cocoa-200'
-                    : 'text-cocoa-800 hover:bg-cream-100 dark:text-cream-100 dark:hover:bg-cocoa-900'
-                }`}
-              >
-                {item.label}
-              </a>
-            ))}
+        <div
+          id="mobile-navigation"
+          className="overscroll-contain border-t border-cream-200 bg-cream-50 px-6 pb-6 pt-3 md:hidden dark:border-cocoa-800 dark:bg-cocoa-900"
+        >
+          <nav aria-label="Mobile" className="flex flex-col divide-y divide-cream-200/80 dark:divide-cocoa-800">
+            {NAV_ITEMS.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  aria-current={isActive ? 'page' : undefined}
+                  onClick={() => {
+                    setActiveSection(item.id);
+                    setMobileOpen(false);
+                  }}
+                  className={`py-3 text-base transition-colors ${
+                    isActive
+                      ? 'font-semibold text-cocoa-950 underline decoration-cocoa-800 decoration-2 underline-offset-4 dark:text-white dark:decoration-cocoa-300'
+                      : 'font-medium text-cocoa-800 hover:text-cocoa-950 dark:text-cream-100 dark:hover:text-white'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
             <a
               href={resumeHref}
               download="Mharc_Reinald_Rigos_Resume.pdf"
               onClick={() => setMobileOpen(false)}
-              className="mt-2 inline-flex items-center justify-center gap-2 rounded-lg bg-cocoa-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-cocoa-800"
+              className="pt-4 text-base font-medium text-cocoa-700 underline decoration-cream-300 underline-offset-4 hover:text-cocoa-950 dark:text-cocoa-300 dark:decoration-cocoa-700 dark:hover:text-white"
             >
-              <Download className="h-4 w-4" />
-              <span>Download Resume</span>
+              Download Resume (PDF)
             </a>
           </nav>
         </div>

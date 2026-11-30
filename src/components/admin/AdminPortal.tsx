@@ -1,27 +1,5 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
-import {
-  Activity,
-  ArrowLeft,
-  Check,
-  Code2,
-  Database,
-  ExternalLink,
-  FolderKanban,
-  Inbox,
-  KeyRound,
-  LayoutDashboard,
-  LogOut,
-  MailOpen,
-  Moon,
-  Pencil,
-  Plus,
-  RotateCcw,
-  Save,
-  Sun,
-  Trash2,
-  Upload,
-  User,
-} from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import type { ProjectItem, SkillCategory, SkillItem } from '../../data/portfolio';
 import {
   changeAdminPassword,
@@ -66,11 +44,23 @@ interface AdminPortalProps {
   onPortfolioChanged: (snapshot?: PortfolioSnapshot) => void;
 }
 
+const LEVEL_TO_PERCENT: Record<SkillItem['level'], number> = {
+  Proficient: 85,
+  Comfortable: 70,
+  Foundational: 50,
+};
+
+const CATEGORY_LABELS: Record<SkillCategory['id'], string> = {
+  languages: 'Languages & Web',
+  tools: 'Tools & Platforms',
+  systems: 'QA, Systems & Hardware',
+};
+
 const EMPTY_SKILL_FORM: Omit<DynamicSkill, 'id'> = {
   category: 'languages',
   name: '',
   level: 'Comfortable',
-  percent: 75,
+  percent: 70,
   note: '',
 };
 
@@ -108,6 +98,23 @@ const EMPTY_PROJECT_FORM: ProjectFormState = {
   imageUrl: '',
 };
 
+const dateTimeFormatter = new Intl.DateTimeFormat(undefined, {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+});
+
+function formatTimestamp(isoOrSqlDate: string): string {
+  const normalized = isoOrSqlDate.includes('T') ? isoOrSqlDate : isoOrSqlDate.replace(' ', 'T');
+  const parsed = new Date(normalized);
+  if (Number.isNaN(parsed.getTime())) return isoOrSqlDate;
+  return dateTimeFormatter.format(parsed);
+}
+
+const INPUT_CLASS =
+  'mt-1.5 block w-full rounded-md border border-cream-300 bg-white px-3.5 py-2.5 text-sm text-cocoa-950 transition-colors placeholder:text-cocoa-400 focus-visible:border-cocoa-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600/30 dark:border-cocoa-700 dark:bg-cocoa-950 dark:text-white dark:focus-visible:border-cocoa-400';
+
+const LABEL_CLASS = 'block text-sm font-medium text-cocoa-900 dark:text-cream-100';
+
 export function AdminPortal({
   isDark,
   onToggleTheme,
@@ -127,7 +134,6 @@ export function AdminPortal({
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
   const [toast, setToast] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
 
-  // CMS data state
   const [profile, setProfile] = useState<PortfolioProfileData | null>(null);
   const [skills, setSkills] = useState<DynamicSkill[]>([]);
   const [projects, setProjects] = useState<DynamicProject[]>([]);
@@ -135,7 +141,6 @@ export function AdminPortal({
   const [unreadCount, setUnreadCount] = useState(0);
   const [logs, setLogs] = useState<ActivityLogItem[]>([]);
 
-  // Form states
   const [editingSkillId, setEditingSkillId] = useState<number | null>(null);
   const [skillForm, setSkillForm] = useState<Omit<DynamicSkill, 'id'>>(EMPTY_SKILL_FORM);
 
@@ -150,7 +155,7 @@ export function AdminPortal({
     setToast({ kind, text });
     window.setTimeout(() => {
       setToast((current) => (current?.text === text ? null : current));
-    }, 3500);
+    }, 3600);
   }
 
   const loadAllCmsData = useCallback(async (currentMode: BackendMode): Promise<PortfolioSnapshot> => {
@@ -225,7 +230,7 @@ export function AdminPortal({
       setApiAvailable(false);
       setMode('preview');
       setAuthError(
-        'PHP + MySQL API is still unreachable on /api. Make sure MySQL is running and PHP is listening on 127.0.0.1:8000.',
+        'PHP & MySQL API is still unreachable on /api. Make sure MySQL is running and PHP is listening on 127.0.0.1:8000.',
       );
     } finally {
       setRetryingConnection(false);
@@ -236,7 +241,6 @@ export function AdminPortal({
     setAuthError('');
     setAuthLoading(true);
     try {
-      // Always synchronize with the browser's current settled PHP session cookie before login
       const freshSession = await checkAuthSession();
       setApiAvailable(true);
       setMode('php');
@@ -247,7 +251,7 @@ export function AdminPortal({
         setUser(freshSession.user);
         setAuthenticated(true);
         await loadAllCmsData('php');
-        showToast('ok', `Welcome back, ${freshSession.user.name}!`);
+        showToast('ok', `Signed in as ${freshSession.user.name}.`);
         return;
       }
 
@@ -257,11 +261,11 @@ export function AdminPortal({
       setAuthenticated(true);
       setMode('php');
       await loadAllCmsData('php');
-      showToast('ok', `Welcome back, ${res.user?.name ?? 'Admin'}!`);
+      showToast('ok', `Signed in as ${res.user?.name ?? 'Owner'}.`);
     } catch (err) {
       if (!apiAvailable) {
         setAuthError(
-          'PHP + MySQL server is offline. Start PHP on 127.0.0.1:8000 first, or click "Local Preview Mode" below.',
+          'PHP & MySQL server is offline. Start PHP on 127.0.0.1:8000 first, or open Local Preview Mode below.',
         );
       } else {
         setAuthError(err instanceof Error ? err.message : 'Unable to sign in.');
@@ -303,7 +307,6 @@ export function AdminPortal({
     });
   }
 
-  // Profile Save
   async function handleSaveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!profile) return;
@@ -316,13 +319,13 @@ export function AdminPortal({
       } else {
         const store = loadPreviewStore();
         store.profile = profile;
-        appendPreviewLog(store, 'Updated profile & about details');
+        appendPreviewLog(store, 'Updated profile and about details');
         savePreviewStore(store);
         updatedSnapshot = await loadAllCmsData('preview');
       }
       onPortfolioChanged(updatedSnapshot);
       notifyPortfolioUpdated();
-      showToast('ok', 'Profile saved and synced to your main portfolio.');
+      showToast('ok', 'Profile saved and synced to the public portfolio.');
     } catch (err) {
       showToast('err', err instanceof Error ? err.message : 'Failed to save profile.');
     } finally {
@@ -337,7 +340,7 @@ export function AdminPortal({
       try {
         const res = await uploadImageApi(file, csrfToken);
         setProfile({ ...profile, portraitFile: res.url });
-        showToast('ok', 'Portrait uploaded! Click "Save Profile" to publish.');
+        showToast('ok', 'Portrait uploaded. Click Save Profile to publish.');
       } catch (err) {
         showToast('err', err instanceof Error ? err.message : 'Upload failed.');
       } finally {
@@ -350,41 +353,49 @@ export function AdminPortal({
     reader.onload = () => {
       if (typeof reader.result === 'string') {
         setProfile({ ...profile, portraitFile: reader.result });
-        showToast('ok', 'Preview portrait loaded! Click "Save Profile" to apply.');
+        showToast('ok', 'Preview portrait loaded. Click Save Profile to apply.');
       }
     };
     reader.readAsDataURL(file);
   }
 
-  // Skills CRUD
   async function handleSkillSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!skillForm.name.trim()) return;
+    const cleanName = skillForm.name.trim();
+    if (!cleanName) return;
+
+    const payload: Omit<DynamicSkill, 'id'> = {
+      ...skillForm,
+      name: cleanName,
+      note: skillForm.note.trim(),
+      percent: LEVEL_TO_PERCENT[skillForm.level],
+    };
+
     setSaving(true);
     try {
       let updatedSnapshot: PortfolioSnapshot;
       if (mode === 'php') {
         if (editingSkillId !== null) {
-          await updateSkillApi(editingSkillId, skillForm, csrfToken);
-          showToast('ok', `Updated skill "${skillForm.name}".`);
+          await updateSkillApi(editingSkillId, payload, csrfToken);
+          showToast('ok', `Saved changes to “${cleanName}”.`);
         } else {
-          await createSkillApi(skillForm, csrfToken);
-          showToast('ok', `Added skill "${skillForm.name}".`);
+          await createSkillApi(payload, csrfToken);
+          showToast('ok', `Added skill “${cleanName}”.`);
         }
         updatedSnapshot = await loadAllCmsData('php');
       } else {
         const store = loadPreviewStore();
         if (editingSkillId !== null) {
           store.skills = store.skills.map((item) =>
-            item.id === editingSkillId ? { ...skillForm, id: editingSkillId } : item,
+            item.id === editingSkillId ? { ...payload, id: editingSkillId } : item,
           );
-          appendPreviewLog(store, `Updated skill: ${skillForm.name}`);
-          showToast('ok', `Updated skill "${skillForm.name}".`);
+          appendPreviewLog(store, `Updated skill: ${cleanName}`);
+          showToast('ok', `Saved changes to “${cleanName}”.`);
         } else {
           const nextId = store.skills.reduce((m, s) => Math.max(m, s.id), 0) + 1;
-          store.skills.push({ ...skillForm, id: nextId });
-          appendPreviewLog(store, `Added skill: ${skillForm.name}`);
-          showToast('ok', `Added skill "${skillForm.name}".`);
+          store.skills.push({ ...payload, id: nextId });
+          appendPreviewLog(store, `Added skill: ${cleanName}`);
+          showToast('ok', `Added skill “${cleanName}”.`);
         }
         savePreviewStore(store);
         updatedSnapshot = await loadAllCmsData('preview');
@@ -394,14 +405,14 @@ export function AdminPortal({
       onPortfolioChanged(updatedSnapshot);
       notifyPortfolioUpdated();
     } catch (err) {
-      showToast('err', err instanceof Error ? err.message : 'Could not save skill.');
+      showToast('err', err instanceof Error ? err.message : 'Unable to save skill.');
     } finally {
       setSaving(false);
     }
   }
 
   async function handleDeleteSkill(skill: DynamicSkill) {
-    if (!window.confirm(`Delete skill "${skill.name}"?`)) return;
+    if (!window.confirm(`Delete skill “${skill.name}”?`)) return;
     try {
       let updatedSnapshot: PortfolioSnapshot;
       if (mode === 'php') {
@@ -420,13 +431,12 @@ export function AdminPortal({
       }
       onPortfolioChanged(updatedSnapshot);
       notifyPortfolioUpdated();
-      showToast('ok', `Deleted skill "${skill.name}".`);
+      showToast('ok', `Deleted skill “${skill.name}”.`);
     } catch (err) {
       showToast('err', err instanceof Error ? err.message : 'Failed to delete skill.');
     }
   }
 
-  // Projects CRUD
   async function handleProjectSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!projectForm.title.trim() || !projectForm.summary.trim()) return;
@@ -460,10 +470,10 @@ export function AdminPortal({
       if (mode === 'php') {
         if (editingProjectId !== null) {
           await updateProjectApi(editingProjectId, payload, csrfToken);
-          showToast('ok', `Updated project "${payload.title}".`);
+          showToast('ok', `Saved changes to “${payload.title}”.`);
         } else {
           await createProjectApi(payload, csrfToken);
-          showToast('ok', `Created project "${payload.title}".`);
+          showToast('ok', `Created project “${payload.title}”.`);
         }
         updatedSnapshot = await loadAllCmsData('php');
       } else {
@@ -473,7 +483,7 @@ export function AdminPortal({
             p.dbId === editingProjectId ? { ...payload, id: p.id, dbId: editingProjectId } : p,
           );
           appendPreviewLog(store, `Updated project: ${payload.title}`);
-          showToast('ok', `Updated project "${payload.title}".`);
+          showToast('ok', `Saved changes to “${payload.title}”.`);
         } else {
           const nextId = store.projects.reduce((m, p) => Math.max(m, p.dbId ?? 0), 0) + 1;
           store.projects.unshift({
@@ -482,7 +492,7 @@ export function AdminPortal({
             dbId: nextId,
           });
           appendPreviewLog(store, `Created project: ${payload.title}`);
-          showToast('ok', `Created project "${payload.title}".`);
+          showToast('ok', `Created project “${payload.title}”.`);
         }
         savePreviewStore(store);
         updatedSnapshot = await loadAllCmsData('preview');
@@ -492,7 +502,7 @@ export function AdminPortal({
       onPortfolioChanged(updatedSnapshot);
       notifyPortfolioUpdated();
     } catch (err) {
-      showToast('err', err instanceof Error ? err.message : 'Could not save project.');
+      showToast('err', err instanceof Error ? err.message : 'Unable to save project.');
     } finally {
       setSaving(false);
     }
@@ -520,7 +530,7 @@ export function AdminPortal({
 
   async function handleDeleteProject(project: DynamicProject) {
     const id = project.dbId ?? Number(project.id);
-    if (!window.confirm(`Delete project "${project.title}"?`)) return;
+    if (!window.confirm(`Delete project “${project.title}”?`)) return;
     try {
       let updatedSnapshot: PortfolioSnapshot;
       if (mode === 'php') {
@@ -539,13 +549,12 @@ export function AdminPortal({
       }
       onPortfolioChanged(updatedSnapshot);
       notifyPortfolioUpdated();
-      showToast('ok', `Deleted project "${project.title}".`);
+      showToast('ok', `Deleted project “${project.title}”.`);
     } catch (err) {
-      showToast('err', err instanceof Error ? err.message : 'Could not delete project.');
+      showToast('err', err instanceof Error ? err.message : 'Unable to delete project.');
     }
   }
 
-  // Inquiries actions
   async function handleToggleInquiryRead(inquiry: InquiryItem) {
     const nextRead = !inquiry.isRead;
     try {
@@ -559,7 +568,9 @@ export function AdminPortal({
         );
         appendPreviewLog(
           store,
-          nextRead ? `Marked inquiry #${inquiry.id} as read` : `Marked inquiry #${inquiry.id} unread`,
+          nextRead
+            ? `Marked inquiry #${inquiry.id} as read`
+            : `Marked inquiry #${inquiry.id} as unread`,
         );
         savePreviewStore(store);
         await loadAllCmsData('preview');
@@ -584,11 +595,10 @@ export function AdminPortal({
       }
       showToast('ok', 'Inquiry deleted.');
     } catch (err) {
-      showToast('err', err instanceof Error ? err.message : 'Could not delete inquiry.');
+      showToast('err', err instanceof Error ? err.message : 'Unable to delete inquiry.');
     }
   }
 
-  // Password change (PHP mode)
   async function handleChangePassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (mode !== 'php') return;
@@ -617,8 +627,8 @@ export function AdminPortal({
 
   if (checking) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-cream-50 text-cocoa-700 dark:bg-cocoa-950 dark:text-cocoa-200">
-        <p className="font-mono text-sm">Checking Admin CMS session...</p>
+      <div className="flex min-h-screen items-center justify-center bg-white text-cocoa-700 dark:bg-cocoa-950 dark:text-cocoa-300">
+        <p className="text-sm">Checking Admin session…</p>
       </div>
     );
   }
@@ -641,121 +651,135 @@ export function AdminPortal({
     );
   }
 
-  const tabs: { id: AdminTab; label: string; icon: typeof LayoutDashboard; badge?: number }[] = [
-    { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-    { id: 'profile', label: 'Profile & About', icon: User },
-    { id: 'skills', label: 'Skills', icon: Code2, badge: skills.length },
-    { id: 'projects', label: 'Projects', icon: FolderKanban, badge: projects.length },
-    { id: 'inquiries', label: 'Inquiries', icon: Inbox, badge: unreadCount || undefined },
-    { id: 'logs', label: 'Activity Logs', icon: Activity },
+  const tabs: { id: AdminTab; label: string; count?: number }[] = [
+    { id: 'overview', label: 'Overview' },
+    { id: 'profile', label: 'Profile & About' },
+    { id: 'skills', label: 'Skills', count: skills.length },
+    { id: 'projects', label: 'Projects', count: projects.length },
+    { id: 'inquiries', label: 'Inquiries', count: unreadCount > 0 ? unreadCount : undefined },
+    { id: 'logs', label: 'Activity Logs' },
   ];
 
   return (
-    <div className="min-h-screen bg-cream-50 text-cocoa-950 dark:bg-cocoa-950 dark:text-cream-50">
-      <header className="sticky top-0 z-40 border-b border-cream-200 bg-white/95 backdrop-blur-md dark:border-cocoa-800 dark:bg-cocoa-950/95">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-cocoa-900 font-display text-sm font-extrabold text-cream-50 dark:bg-cocoa-600">
-              R<span className="text-cocoa-300">.</span>
-            </span>
-            <div>
-              <p className="font-display text-sm font-bold text-cocoa-950 dark:text-white">
-                Owner Admin CMS
-              </p>
-              <p className="font-mono text-[11px] text-cocoa-500 dark:text-cocoa-300">
-                {user?.email}
-              </p>
+    <div className="min-h-screen bg-white text-cocoa-950 dark:bg-cocoa-950 dark:text-cream-50">
+      <header className="sticky top-0 z-40 border-b border-cream-200 bg-white/95 backdrop-blur-sm dark:border-cocoa-800 dark:bg-cocoa-950/95">
+        <div className="mx-auto flex min-h-16 max-w-[1440px] items-center justify-between gap-3 px-5 py-2.5 sm:h-18 sm:gap-4 sm:px-10 sm:py-0 lg:px-14">
+          <div className="min-w-0">
+            <div className="flex items-baseline gap-x-2.5">
+              <h1 className="whitespace-nowrap font-display text-base font-semibold tracking-tight text-cocoa-950 dark:text-white">
+                Owner CMS
+              </h1>
+              {user?.email && (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="hidden text-xs text-cream-300 sm:inline dark:text-cocoa-700"
+                  >
+                    /
+                  </span>
+                  <span className="hidden truncate text-xs text-cocoa-500 sm:inline dark:text-cocoa-400">
+                    {user.email}
+                  </span>
+                </>
+              )}
+              <span
+                aria-hidden="true"
+                className="hidden text-xs text-cream-300 md:inline dark:text-cocoa-700"
+              >
+                /
+              </span>
+              <span className="hidden whitespace-nowrap text-xs font-medium text-cocoa-600 md:inline dark:text-cocoa-300">
+                {mode === 'php' ? 'MySQL live' : 'Local preview'}
+              </span>
             </div>
-            <span className="hidden items-center gap-1 rounded-full border border-cream-200 bg-cream-100 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-cocoa-700 sm:inline-flex dark:border-cocoa-700 dark:bg-cocoa-900 dark:text-cocoa-200">
-              <Database className="h-3 w-3" />
-              <span>{mode === 'php' ? 'MySQL Live' : 'Local Preview'}</span>
-            </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             {mode === 'preview' && (
               <button
                 type="button"
                 onClick={handleResetPreview}
-                title="Reset local preview changes"
-                className="hidden items-center gap-1.5 rounded-lg border border-cream-200 bg-cream-50 px-3 py-1.5 text-xs font-semibold text-cocoa-700 transition-colors hover:border-cocoa-400 sm:inline-flex dark:border-cocoa-800 dark:bg-cocoa-900 dark:text-cocoa-200"
+                className="hidden text-sm font-medium text-cocoa-600 underline decoration-cream-300 underline-offset-4 transition-colors hover:text-cocoa-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 sm:inline dark:text-cocoa-300 dark:decoration-cocoa-700 dark:hover:text-white"
               >
-                <RotateCcw className="h-3.5 w-3.5" />
-                <span>Reset Preview</span>
+                Reset Preview
               </button>
             )}
+
             <button
               type="button"
               onClick={onBackToPortfolio}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-cream-200 bg-white px-3 py-1.5 text-xs font-semibold text-cocoa-800 transition-colors hover:border-cocoa-400 dark:border-cocoa-800 dark:bg-cocoa-900 dark:text-cream-100"
+              className="whitespace-nowrap rounded-md border border-cream-300 px-2.5 py-1.5 text-xs font-medium text-cocoa-900 transition-colors hover:border-cocoa-600 hover:bg-cream-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 sm:px-3 sm:text-sm dark:border-cocoa-700 dark:text-cream-100 dark:hover:border-cocoa-400 dark:hover:bg-cocoa-900 dark:focus-visible:ring-offset-cocoa-950"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">View Portfolio</span>
+              View Portfolio
             </button>
+
             <button
               type="button"
               onClick={onToggleTheme}
-              aria-label="Toggle theme"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-cream-200 bg-white text-cocoa-700 dark:border-cocoa-800 dark:bg-cocoa-900 dark:text-cocoa-200"
+              aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-cocoa-700 transition-colors hover:bg-cream-100 hover:text-cocoa-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 sm:h-9 sm:w-9 dark:text-cocoa-200 dark:hover:bg-cocoa-900 dark:hover:text-white"
             >
-              {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              {isDark ? (
+                <Sun className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Moon className="h-4 w-4" aria-hidden="true" />
+              )}
             </button>
+
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-cocoa-800 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-cocoa-700 dark:bg-cocoa-600 dark:hover:bg-cocoa-500"
+              className="whitespace-nowrap rounded-md bg-cocoa-700 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-cocoa-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 sm:px-3.5 sm:text-sm dark:bg-cocoa-400 dark:text-cocoa-950 dark:hover:bg-cocoa-300 dark:focus-visible:ring-offset-cocoa-950"
             >
-              <LogOut className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Sign Out</span>
+              Sign Out
             </button>
           </div>
         </div>
       </header>
 
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-        {toast && (
-          <div
-            role="status"
-            className={`mb-6 flex items-center justify-between rounded-2xl border px-4 py-3 text-sm font-medium ${
-              toast.kind === 'err'
-                ? 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-950/50 dark:text-rose-200'
-                : 'border-cocoa-200 bg-white text-cocoa-900 shadow-xs dark:border-cocoa-700 dark:bg-cocoa-900 dark:text-cream-100'
-            }`}
-          >
-            <span>{toast.text}</span>
-            <Check className="h-4 w-4 shrink-0" />
-          </div>
-        )}
+      <main className="mx-auto max-w-[1440px] px-5 py-8 sm:px-10 sm:py-10 lg:px-14 lg:py-12">
+        <div
+          aria-live="polite"
+          className={toast ? 'mb-6' : 'sr-only'}
+        >
+          {toast && (
+            <div
+              role={toast.kind === 'err' ? 'alert' : 'status'}
+              className={`rounded-md border px-4 py-3 text-sm font-medium ${
+                toast.kind === 'err'
+                  ? 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-950/50 dark:text-rose-200'
+                  : 'border-cream-300 bg-cream-50 text-cocoa-900 dark:border-cocoa-700 dark:bg-cocoa-900 dark:text-cream-100'
+              }`}
+            >
+              {toast.text}
+            </div>
+          )}
+        </div>
 
         <nav
+          role="tablist"
           aria-label="Admin sections"
-          className="mb-8 flex flex-wrap gap-2 rounded-2xl border border-cream-200 bg-white p-2 dark:border-cocoa-800 dark:bg-cocoa-900"
+          className="mb-10 flex flex-nowrap gap-x-6 overflow-x-auto overflow-y-hidden border-b border-cream-200 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-x-7 dark:border-cocoa-800"
         >
           {tabs.map((tab) => {
-            const Icon = tab.icon;
             const active = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
                 type="button"
+                role="tab"
+                aria-selected={active}
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all sm:text-sm ${
+                className={`relative shrink-0 whitespace-nowrap pb-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-inset ${
                   active
-                    ? 'bg-cocoa-700 text-white shadow-xs dark:bg-cocoa-500'
-                    : 'text-cocoa-700 hover:bg-cream-100 dark:text-cocoa-200 dark:hover:bg-cocoa-800'
+                    ? 'font-semibold text-cocoa-950 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-cocoa-700 dark:text-white dark:after:bg-cocoa-300'
+                    : 'text-cocoa-600 hover:text-cocoa-950 dark:text-cocoa-400 dark:hover:text-white'
                 }`}
               >
-                <Icon className="h-4 w-4" />
                 <span>{tab.label}</span>
-                {tab.badge !== undefined && (
-                  <span
-                    className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] ${
-                      active
-                        ? 'bg-white/20 text-white'
-                        : 'bg-cream-100 text-cocoa-700 dark:bg-cocoa-800 dark:text-cocoa-200'
-                    }`}
-                  >
-                    {tab.badge}
+                {tab.count !== undefined && (
+                  <span className="ml-1.5 tabular-nums text-xs font-normal text-cocoa-500 dark:text-cocoa-400">
+                    {tab.count}
                   </span>
                 )}
               </button>
@@ -765,258 +789,321 @@ export function AdminPortal({
 
         {/* OVERVIEW TAB */}
         {activeTab === 'overview' && (
-          <div className="space-y-8">
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="space-y-12">
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-6 border-b border-cream-200 pb-6 sm:grid-cols-4 sm:gap-0 sm:divide-x sm:divide-cream-200 sm:pb-8 dark:border-cocoa-800 dark:sm:divide-cocoa-800">
               {[
-                { label: 'Total Skills', value: skills.length, tab: 'skills' as AdminTab },
-                { label: 'Total Projects', value: projects.length, tab: 'projects' as AdminTab },
-                {
-                  label: 'Unread Inquiries',
-                  value: unreadCount,
-                  tab: 'inquiries' as AdminTab,
-                },
-                { label: 'Logged Actions', value: logs.length, tab: 'logs' as AdminTab },
-              ].map((stat) => (
-                <button
+                { label: 'Skills listed', value: skills.length, tab: 'skills' as AdminTab },
+                { label: 'Projects published', value: projects.length, tab: 'projects' as AdminTab },
+                { label: 'Unread inquiries', value: unreadCount, tab: 'inquiries' as AdminTab },
+                { label: 'Logged actions', value: logs.length, tab: 'logs' as AdminTab },
+              ].map((stat, idx) => (
+                <div
                   key={stat.label}
-                  type="button"
-                  onClick={() => setActiveTab(stat.tab)}
-                  className="rounded-2xl border border-cream-200 bg-white p-5 text-left transition-all hover:border-cocoa-400 hover:shadow-sm dark:border-cocoa-800 dark:bg-cocoa-900"
+                  className={`${idx > 0 ? 'sm:pl-8' : ''} sm:pr-6`}
                 >
-                  <p className="font-mono text-xs uppercase tracking-wider text-cocoa-500 dark:text-cocoa-300">
+                  <dt className="text-xs font-medium text-cocoa-600 dark:text-cocoa-400">
                     {stat.label}
-                  </p>
-                  <p className="mt-2 font-display text-3xl font-extrabold text-cocoa-950 dark:text-white">
-                    {stat.value}
-                  </p>
-                </button>
+                  </dt>
+                  <dd className="mt-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab(stat.tab)}
+                      className="font-display text-3xl font-semibold tabular-nums text-cocoa-950 transition-colors hover:text-cocoa-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 dark:text-white dark:hover:text-cocoa-300"
+                    >
+                      {stat.value}
+                    </button>
+                  </dd>
+                </div>
               ))}
-            </div>
+            </dl>
 
-            <div className="grid gap-6 lg:grid-cols-12">
-              <div className="rounded-3xl border border-cream-200 bg-white p-6 lg:col-span-7 dark:border-cocoa-800 dark:bg-cocoa-900">
-                <div className="flex items-center justify-between">
-                  <h2 className="font-display text-lg font-bold text-cocoa-950 dark:text-white">
+            <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+              <section className="lg:col-span-7">
+                <div className="flex items-baseline justify-between gap-4 border-b border-cream-200 pb-3 dark:border-cocoa-800">
+                  <h2 className="font-display text-xl font-semibold text-cocoa-950 dark:text-white">
                     Recent Activity
                   </h2>
                   <button
                     type="button"
                     onClick={() => setActiveTab('logs')}
-                    className="text-xs font-semibold text-cocoa-600 hover:underline dark:text-cocoa-300"
+                    className="text-sm font-medium text-cocoa-700 underline decoration-cream-300 underline-offset-4 transition-colors hover:text-cocoa-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 dark:text-cocoa-300 dark:decoration-cocoa-700 dark:hover:text-white"
                   >
-                    View all
+                    View all logs
                   </button>
                 </div>
-                <ul className="mt-4 divide-y divide-cream-200/80 dark:divide-cocoa-800">
-                  {logs.slice(0, 6).map((log) => (
-                    <li key={log.id} className="flex items-center justify-between gap-4 py-3 text-sm">
+
+                <ul className="divide-y divide-cream-200 dark:divide-cocoa-800">
+                  {logs.slice(0, 7).map((log) => (
+                    <li
+                      key={log.id}
+                      className="flex flex-col justify-between gap-1 py-3.5 text-sm sm:flex-row sm:items-baseline sm:gap-6"
+                    >
                       <span className="text-cocoa-900 dark:text-cream-100">{log.action}</span>
-                      <span className="shrink-0 font-mono text-[11px] text-cocoa-500 dark:text-cocoa-400">
-                        {new Date(log.createdAt).toLocaleString()}
+                      <span className="shrink-0 text-xs tabular-nums text-cocoa-500 dark:text-cocoa-400">
+                        {formatTimestamp(log.createdAt)}
                       </span>
                     </li>
                   ))}
                   {logs.length === 0 && (
-                    <li className="py-4 text-sm text-cocoa-500">No activity recorded yet.</li>
+                    <li className="py-5 text-sm text-cocoa-600 dark:text-cocoa-400">
+                      No activity recorded yet.
+                    </li>
                   )}
                 </ul>
-              </div>
+              </section>
 
-              <div className="rounded-3xl border border-cream-200 bg-white p-6 lg:col-span-5 dark:border-cocoa-800 dark:bg-cocoa-900">
-                <div className="flex items-center gap-2 text-cocoa-700 dark:text-cocoa-200">
-                  <KeyRound className="h-4 w-4" />
-                  <h2 className="font-display text-lg font-bold text-cocoa-950 dark:text-white">
-                    Owner Security
-                  </h2>
-                </div>
-                {mode === 'php' ? (
-                  <form onSubmit={handleChangePassword} className="mt-4 space-y-3">
-                    <input
-                      type="password"
-                      required
-                      placeholder="Current password"
-                      value={currentPassword}
-                      onChange={(e) => setCurrentPassword(e.target.value)}
-                      className="block w-full rounded-xl border border-cream-300 bg-cream-50 px-3.5 py-2 text-sm text-cocoa-950 outline-none focus:border-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-950 dark:text-white"
-                    />
-                    <input
-                      type="password"
-                      required
-                      minLength={8}
-                      placeholder="New password (8+ chars, letters & numbers)"
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                      className="block w-full rounded-xl border border-cream-300 bg-cream-50 px-3.5 py-2 text-sm text-cocoa-950 outline-none focus:border-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-950 dark:text-white"
-                    />
+              <section className="rounded-xl border border-cream-200 bg-cream-50 p-6 sm:p-8 lg:col-span-5 dark:border-cocoa-800 dark:bg-cocoa-900/60">
+                <h2 className="font-display text-xl font-semibold text-cocoa-950 dark:text-white">
+                  Owner Security
+                </h2>
+                <p className="mt-1.5 text-sm text-cocoa-600 dark:text-cocoa-300">
+                  {mode === 'php'
+                    ? 'Update the password used to sign in to this MySQL-backed CMS.'
+                    : 'Running in Local Preview Mode. Connect PHP & MySQL to manage your real owner password.'}
+                </p>
+
+                {mode === 'php' && (
+                  <form onSubmit={handleChangePassword} className="mt-6 space-y-4">
+                    <div>
+                      <label htmlFor="security-current-password" className={LABEL_CLASS}>
+                        Current password
+                      </label>
+                      <input
+                        id="security-current-password"
+                        name="currentPassword"
+                        type="password"
+                        autoComplete="current-password"
+                        required
+                        placeholder="Enter current password…"
+                        value={currentPassword}
+                        onChange={(e) => setCurrentPassword(e.target.value)}
+                        className={INPUT_CLASS}
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="security-new-password" className={LABEL_CLASS}>
+                        New password
+                      </label>
+                      <input
+                        id="security-new-password"
+                        name="newPassword"
+                        type="password"
+                        autoComplete="new-password"
+                        required
+                        minLength={8}
+                        placeholder="At least 8 characters with letters and numbers…"
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        className={INPUT_CLASS}
+                      />
+                    </div>
+
                     <button
                       type="submit"
                       disabled={saving}
-                      className="w-full rounded-xl bg-cocoa-700 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-cocoa-800 disabled:opacity-60"
+                      className="w-full rounded-md bg-cocoa-700 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-cocoa-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 disabled:opacity-60 dark:bg-cocoa-400 dark:text-cocoa-950 dark:hover:bg-cocoa-300 dark:focus-visible:ring-offset-cocoa-900"
                     >
-                      Update Owner Password
+                      {saving ? 'Updating…' : 'Update Password'}
                     </button>
                   </form>
-                ) : (
-                  <p className="mt-3 text-xs leading-relaxed text-cocoa-600 dark:text-cocoa-300">
-                    You are currently exploring <strong>Local Preview Mode</strong>. Edits save to
-                    your browser so you can test the dynamic portfolio immediately. Connect MySQL +
-                    PHP (<code className="font-mono">database/schema.sql</code> &amp;{' '}
-                    <code className="font-mono">api/.env</code>) to enable real bcrypt login and
-                    password management.
-                  </p>
                 )}
-              </div>
+              </section>
             </div>
           </div>
         )}
 
-        {/* PROFILE TAB */}
+        {/* PROFILE & ABOUT TAB */}
         {activeTab === 'profile' && profile && (
-          <form
-            onSubmit={handleSaveProfile}
-            className="rounded-3xl border border-cream-200 bg-white p-6 shadow-xs sm:p-8 dark:border-cocoa-800 dark:bg-cocoa-900"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-cream-200 pb-5 dark:border-cocoa-800">
+          <form onSubmit={handleSaveProfile} className="space-y-10">
+            <div className="flex flex-wrap items-end justify-between gap-4 border-b border-cream-200 pb-5 dark:border-cocoa-800">
               <div>
-                <h2 className="font-display text-xl font-bold text-cocoa-950 dark:text-white">
-                  Profile &amp; About Details
+                <h2 className="font-display text-2xl font-semibold text-cocoa-950 dark:text-white">
+                  Profile &amp; About
                 </h2>
-                <p className="mt-0.5 text-xs text-cocoa-600 dark:text-cocoa-300">
-                  Changes publish directly to your public Hero, About, Contact, and Footer sections.
+                <p className="mt-1 text-sm text-cocoa-600 dark:text-cocoa-300">
+                  Saved changes sync immediately to the Hero, About, Contact, and Footer sections.
                 </p>
               </div>
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 rounded-xl bg-cocoa-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-cocoa-800 disabled:opacity-60 dark:bg-cocoa-500 dark:hover:bg-cocoa-400"
+                className="rounded-md bg-cocoa-700 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-cocoa-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 disabled:opacity-60 dark:bg-cocoa-400 dark:text-cocoa-950 dark:hover:bg-cocoa-300 dark:focus-visible:ring-offset-cocoa-950"
               >
-                <Save className="h-4 w-4" />
-                <span>{saving ? 'Saving...' : 'Save Profile'}</span>
+                {saving ? 'Saving…' : 'Save Profile'}
               </button>
             </div>
 
-            <div className="mt-6 grid gap-5 sm:grid-cols-2">
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-cocoa-700 dark:text-cocoa-200">
-                  Full Name
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={profile.fullName}
-                  onChange={(e) => setProfile({ ...profile, fullName: e.target.value })}
-                  className="mt-1.5 block w-full rounded-xl border border-cream-300 bg-cream-50 px-4 py-2.5 text-sm outline-none focus:border-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-950"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-cocoa-700 dark:text-cocoa-200">
-                  Nickname
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={profile.nickname}
-                  onChange={(e) => setProfile({ ...profile, nickname: e.target.value })}
-                  className="mt-1.5 block w-full rounded-xl border border-cream-300 bg-cream-50 px-4 py-2.5 text-sm outline-none focus:border-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-950"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-cocoa-700 dark:text-cocoa-200">
-                  Role / Headline
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={profile.role}
-                  onChange={(e) => setProfile({ ...profile, role: e.target.value })}
-                  className="mt-1.5 block w-full rounded-xl border border-cream-300 bg-cream-50 px-4 py-2.5 text-sm outline-none focus:border-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-950"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-cocoa-700 dark:text-cocoa-200">
-                  Availability Badge
-                </label>
-                <input
-                  type="text"
-                  value={profile.status}
-                  onChange={(e) => setProfile({ ...profile, status: e.target.value })}
-                  className="mt-1.5 block w-full rounded-xl border border-cream-300 bg-cream-50 px-4 py-2.5 text-sm outline-none focus:border-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-950"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-cocoa-700 dark:text-cocoa-200">
-                  Public Email
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={profile.email}
-                  onChange={(e) => setProfile({ ...profile, email: e.target.value })}
-                  className="mt-1.5 block w-full rounded-xl border border-cream-300 bg-cream-50 px-4 py-2.5 text-sm outline-none focus:border-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-950"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-cocoa-700 dark:text-cocoa-200">
-                  Location (City &amp; Country)
-                </label>
-                <input
-                  type="text"
-                  value={profile.location}
-                  onChange={(e) => setProfile({ ...profile, location: e.target.value })}
-                  className="mt-1.5 block w-full rounded-xl border border-cream-300 bg-cream-50 px-4 py-2.5 text-sm outline-none focus:border-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-950"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-cocoa-700 dark:text-cocoa-200">
-                  University
-                </label>
-                <input
-                  type="text"
-                  value={profile.university}
-                  onChange={(e) => setProfile({ ...profile, university: e.target.value })}
-                  className="mt-1.5 block w-full rounded-xl border border-cream-300 bg-cream-50 px-4 py-2.5 text-sm outline-none focus:border-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-950"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-cocoa-700 dark:text-cocoa-200">
-                  Degree &amp; Graduation
-                </label>
-                <div className="mt-1.5 grid grid-cols-2 gap-2">
+            <div className="grid gap-10 lg:grid-cols-12">
+              <div className="space-y-5 lg:col-span-6">
+                <h3 className="font-display text-base font-semibold text-cocoa-950 dark:text-white">
+                  Identity &amp; Education
+                </h3>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="profile-fullname" className={LABEL_CLASS}>
+                      Full name
+                    </label>
+                    <input
+                      id="profile-fullname"
+                      name="fullName"
+                      type="text"
+                      autoComplete="name"
+                      required
+                      value={profile.fullName}
+                      onChange={(e) => setProfile({ ...profile, fullName: e.target.value })}
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="profile-nickname" className={LABEL_CLASS}>
+                      Nickname
+                    </label>
+                    <input
+                      id="profile-nickname"
+                      name="nickname"
+                      type="text"
+                      autoComplete="off"
+                      required
+                      value={profile.nickname}
+                      onChange={(e) => setProfile({ ...profile, nickname: e.target.value })}
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="profile-role" className={LABEL_CLASS}>
+                    Role headline
+                  </label>
                   <input
+                    id="profile-role"
+                    name="role"
                     type="text"
-                    value={profile.degree}
-                    onChange={(e) => setProfile({ ...profile, degree: e.target.value })}
-                    className="block w-full rounded-xl border border-cream-300 bg-cream-50 px-3 py-2.5 text-sm outline-none focus:border-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-950"
-                  />
-                  <input
-                    type="text"
-                    value={profile.graduation}
-                    onChange={(e) => setProfile({ ...profile, graduation: e.target.value })}
-                    className="block w-full rounded-xl border border-cream-300 bg-cream-50 px-3 py-2.5 text-sm outline-none focus:border-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-950"
+                    required
+                    value={profile.role}
+                    onChange={(e) => setProfile({ ...profile, role: e.target.value })}
+                    className={INPUT_CLASS}
                   />
                 </div>
-              </div>
-            </div>
 
-            <div className="mt-5 space-y-4">
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-cocoa-700 dark:text-cocoa-200">
-                  Hero Description (Top Banner)
-                </label>
-                <textarea
-                  rows={2}
-                  value={profile.headlineSummary}
-                  onChange={(e) => setProfile({ ...profile, headlineSummary: e.target.value })}
-                  className="mt-1.5 block w-full rounded-xl border border-cream-300 bg-cream-50 px-4 py-2.5 text-sm outline-none focus:border-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-950"
-                />
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-cocoa-700 dark:text-cocoa-200">
-                    About Me — Paragraph 1 (Section 01)
+                  <label htmlFor="profile-status" className={LABEL_CLASS}>
+                    Availability line
+                  </label>
+                  <input
+                    id="profile-status"
+                    name="status"
+                    type="text"
+                    value={profile.status}
+                    onChange={(e) => setProfile({ ...profile, status: e.target.value })}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="profile-email" className={LABEL_CLASS}>
+                      Public email
+                    </label>
+                    <input
+                      id="profile-email"
+                      name="email"
+                      type="email"
+                      inputMode="email"
+                      spellCheck={false}
+                      required
+                      value={profile.email}
+                      onChange={(e) => setProfile({ ...profile, email: e.target.value })}
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="profile-location" className={LABEL_CLASS}>
+                      Location (city and country)
+                    </label>
+                    <input
+                      id="profile-location"
+                      name="location"
+                      type="text"
+                      value={profile.location}
+                      onChange={(e) => setProfile({ ...profile, location: e.target.value })}
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="profile-university" className={LABEL_CLASS}>
+                    University
+                  </label>
+                  <input
+                    id="profile-university"
+                    name="university"
+                    type="text"
+                    value={profile.university}
+                    onChange={(e) => setProfile({ ...profile, university: e.target.value })}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="profile-degree" className={LABEL_CLASS}>
+                      Degree
+                    </label>
+                    <input
+                      id="profile-degree"
+                      name="degree"
+                      type="text"
+                      value={profile.degree}
+                      onChange={(e) => setProfile({ ...profile, degree: e.target.value })}
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="profile-graduation" className={LABEL_CLASS}>
+                      Expected graduation
+                    </label>
+                    <input
+                      id="profile-graduation"
+                      name="graduation"
+                      type="text"
+                      value={profile.graduation}
+                      onChange={(e) => setProfile({ ...profile, graduation: e.target.value })}
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-5 lg:col-span-6">
+                <h3 className="font-display text-base font-semibold text-cocoa-950 dark:text-white">
+                  Public Descriptions &amp; Links
+                </h3>
+
+                <div>
+                  <label htmlFor="profile-headline-summary" className={LABEL_CLASS}>
+                    Hero description (top banner)
                   </label>
                   <textarea
+                    id="profile-headline-summary"
+                    name="headlineSummary"
+                    rows={3}
+                    value={profile.headlineSummary}
+                    onChange={(e) => setProfile({ ...profile, headlineSummary: e.target.value })}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="profile-bio-1" className={LABEL_CLASS}>
+                    About paragraph 1
+                  </label>
+                  <textarea
+                    id="profile-bio-1"
+                    name="aboutBio1"
                     rows={4}
                     value={profile.aboutParagraphs[0] ?? ''}
                     onChange={(e) =>
@@ -1025,14 +1112,17 @@ export function AdminPortal({
                         aboutParagraphs: [e.target.value, profile.aboutParagraphs[1] ?? ''],
                       })
                     }
-                    className="mt-1.5 block w-full rounded-xl border border-cream-300 bg-cream-50 px-4 py-2.5 text-sm outline-none focus:border-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-950"
+                    className={INPUT_CLASS}
                   />
                 </div>
+
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-cocoa-700 dark:text-cocoa-200">
-                    About Me — Paragraph 2 (Section 01)
+                  <label htmlFor="profile-bio-2" className={LABEL_CLASS}>
+                    About paragraph 2
                   </label>
                   <textarea
+                    id="profile-bio-2"
+                    name="aboutBio2"
                     rows={4}
                     value={profile.aboutParagraphs[1] ?? ''}
                     onChange={(e) =>
@@ -1041,70 +1131,77 @@ export function AdminPortal({
                         aboutParagraphs: [profile.aboutParagraphs[0] ?? '', e.target.value],
                       })
                     }
-                    className="mt-1.5 block w-full rounded-xl border border-cream-300 bg-cream-50 px-4 py-2.5 text-sm outline-none focus:border-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-950"
+                    className={INPUT_CLASS}
                   />
                 </div>
-              </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-cocoa-700 dark:text-cocoa-200">
-                    GitHub URL
-                  </label>
-                  <input
-                    type="url"
-                    value={profile.socials.github}
-                    onChange={(e) =>
-                      setProfile({
-                        ...profile,
-                        socials: { ...profile.socials, github: e.target.value },
-                      })
-                    }
-                    className="mt-1.5 block w-full rounded-xl border border-cream-300 bg-cream-50 px-4 py-2.5 text-sm outline-none focus:border-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-950"
-                  />
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="profile-github" className={LABEL_CLASS}>
+                      GitHub URL
+                    </label>
+                    <input
+                      id="profile-github"
+                      name="githubUrl"
+                      type="url"
+                      spellCheck={false}
+                      value={profile.socials.github}
+                      onChange={(e) =>
+                        setProfile({
+                          ...profile,
+                          socials: { ...profile.socials, github: e.target.value },
+                        })
+                      }
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="profile-linkedin" className={LABEL_CLASS}>
+                      LinkedIn URL
+                    </label>
+                    <input
+                      id="profile-linkedin"
+                      name="linkedinUrl"
+                      type="url"
+                      spellCheck={false}
+                      value={profile.socials.linkedin}
+                      onChange={(e) =>
+                        setProfile({
+                          ...profile,
+                          socials: { ...profile.socials, linkedin: e.target.value },
+                        })
+                      }
+                      className={INPUT_CLASS}
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-cocoa-700 dark:text-cocoa-200">
-                    LinkedIn URL
-                  </label>
-                  <input
-                    type="url"
-                    value={profile.socials.linkedin}
-                    onChange={(e) =>
-                      setProfile({
-                        ...profile,
-                        socials: { ...profile.socials, linkedin: e.target.value },
-                      })
-                    }
-                    className="mt-1.5 block w-full rounded-xl border border-cream-300 bg-cream-50 px-4 py-2.5 text-sm outline-none focus:border-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-950"
-                  />
-                </div>
-              </div>
 
-              <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-cream-200 bg-cream-50 p-4 dark:border-cocoa-800 dark:bg-cocoa-950/60">
-                <img
-                  src={resolveAssetUrl(profile.portraitFile)}
-                  alt="Current portrait"
-                  className="h-16 w-16 rounded-2xl object-cover object-top"
-                />
-                <div className="flex-1">
-                  <p className="text-sm font-semibold text-cocoa-950 dark:text-white">
-                    Portrait Photo
-                  </p>
-                  <p className="text-xs text-cocoa-600 dark:text-cocoa-300">
-                    Upload JPG, PNG, or WebP (max 3 MB).
-                  </p>
-                </div>
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-cocoa-300 bg-white px-4 py-2 text-xs font-semibold text-cocoa-800 transition-colors hover:bg-cocoa-100 dark:border-cocoa-700 dark:bg-cocoa-900 dark:text-cream-100">
-                  <Upload className="h-3.5 w-3.5" />
-                  <span>Upload Image</span>
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    className="hidden"
-                    onChange={(e) => handlePortraitUpload(e.target.files?.[0] ?? null)}
+                <div className="flex flex-wrap items-center gap-4 rounded-xl border border-cream-200 bg-cream-50 p-4 dark:border-cocoa-800 dark:bg-cocoa-900/60">
+                  <img
+                    src={resolveAssetUrl(profile.portraitFile)}
+                    alt="Current portrait preview"
+                    width={64}
+                    height={64}
+                    className="h-16 w-16 rounded-lg object-cover object-top"
                   />
-                </label>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium text-cocoa-950 dark:text-white">
+                      Portrait photograph
+                    </p>
+                    <p className="text-xs text-cocoa-600 dark:text-cocoa-400">
+                      JPG, PNG, or WebP up to 3&nbsp;MB.
+                    </p>
+                  </div>
+                  <label className="cursor-pointer rounded-md border border-cream-300 bg-white px-3.5 py-2 text-xs font-medium text-cocoa-900 transition-colors hover:border-cocoa-600 focus-within:ring-2 focus-within:ring-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-900 dark:text-cream-100">
+                    <span>Upload Photo</span>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      className="sr-only"
+                      onChange={(e) => handlePortraitUpload(e.target.files?.[0] ?? null)}
+                    />
+                  </label>
+                </div>
               </div>
             </div>
           </form>
@@ -1112,108 +1209,107 @@ export function AdminPortal({
 
         {/* SKILLS TAB */}
         {activeTab === 'skills' && (
-          <div className="grid gap-6 lg:grid-cols-12">
+          <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
             <form
               onSubmit={handleSkillSubmit}
-              className="h-fit rounded-3xl border border-cream-200 bg-white p-6 lg:col-span-5 dark:border-cocoa-800 dark:bg-cocoa-900"
+              className="h-fit rounded-xl border border-cream-200 bg-cream-50 p-6 sm:p-7 lg:col-span-4 dark:border-cocoa-800 dark:bg-cocoa-900/60"
             >
-              <h2 className="font-display text-lg font-bold text-cocoa-950 dark:text-white">
-                {editingSkillId !== null ? 'Edit Skill' : 'Add New Skill'}
+              <h2 className="font-display text-xl font-semibold text-cocoa-950 dark:text-white">
+                {editingSkillId !== null ? 'Edit Skill' : 'Add Skill'}
               </h2>
+              <p className="mt-1 text-xs text-cocoa-600 dark:text-cocoa-400">
+                Appears in the Technical Skills directory on your public portfolio.
+              </p>
 
-              <div className="mt-4 space-y-4">
+              <div className="mt-5 space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-cocoa-700 dark:text-cocoa-200">
-                    Skill Name
+                  <label htmlFor="skill-name" className={LABEL_CLASS}>
+                    Skill name
                   </label>
                   <input
+                    id="skill-name"
+                    name="skillName"
                     type="text"
                     required
-                    placeholder="e.g. TypeScript, Laravel, Docker"
+                    placeholder="TypeScript, Docker, Playwright…"
                     value={skillForm.name}
                     onChange={(e) => setSkillForm({ ...skillForm, name: e.target.value })}
-                    className="mt-1.5 block w-full rounded-xl border border-cream-300 bg-cream-50 px-3.5 py-2 text-sm outline-none focus:border-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-950"
+                    className={INPUT_CLASS}
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-cocoa-700 dark:text-cocoa-200">
-                      Category
-                    </label>
-                    <select
-                      value={skillForm.category}
-                      onChange={(e) =>
-                        setSkillForm({
-                          ...skillForm,
-                          category: e.target.value as SkillCategory['id'],
-                        })
-                      }
-                      className="mt-1.5 block w-full rounded-xl border border-cream-300 bg-cream-50 px-3 py-2 text-sm outline-none focus:border-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-950"
-                    >
-                      <option value="languages">Languages &amp; Web</option>
-                      <option value="tools">Tools &amp; Platforms</option>
-                      <option value="systems">QA, Systems &amp; Hardware</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-cocoa-700 dark:text-cocoa-200">
-                      Level
-                    </label>
-                    <select
-                      value={skillForm.level}
-                      onChange={(e) =>
-                        setSkillForm({ ...skillForm, level: e.target.value as SkillItem['level'] })
-                      }
-                      className="mt-1.5 block w-full rounded-xl border border-cream-300 bg-cream-50 px-3 py-2 text-sm outline-none focus:border-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-950"
-                    >
-                      <option value="Proficient">Proficient</option>
-                      <option value="Comfortable">Comfortable</option>
-                      <option value="Foundational">Foundational</option>
-                    </select>
-                  </div>
-                </div>
-
                 <div>
-                  <div className="flex items-center justify-between text-xs font-semibold text-cocoa-700 dark:text-cocoa-200">
-                    <span>Proficiency Meter</span>
-                    <span className="font-mono">{skillForm.percent}%</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={10}
-                    max={100}
-                    step={5}
-                    value={skillForm.percent}
+                  <label htmlFor="skill-category" className={LABEL_CLASS}>
+                    Category
+                  </label>
+                  <select
+                    id="skill-category"
+                    name="category"
+                    value={skillForm.category}
                     onChange={(e) =>
-                      setSkillForm({ ...skillForm, percent: Number(e.target.value) })
+                      setSkillForm({
+                        ...skillForm,
+                        category: e.target.value as SkillCategory['id'],
+                      })
                     }
-                    className="mt-2 w-full accent-cocoa-700 dark:accent-cocoa-400"
-                  />
+                    className={INPUT_CLASS}
+                  >
+                    <option value="languages">Languages &amp; Web</option>
+                    <option value="tools">Tools &amp; Platforms</option>
+                    <option value="systems">QA, Systems &amp; Hardware</option>
+                  </select>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-cocoa-700 dark:text-cocoa-200">
-                    Short Practical Note
+                  <label htmlFor="skill-level" className={LABEL_CLASS}>
+                    Familiarity level
+                  </label>
+                  <select
+                    id="skill-level"
+                    name="level"
+                    value={skillForm.level}
+                    onChange={(e) => {
+                      const nextLevel = e.target.value as SkillItem['level'];
+                      setSkillForm({
+                        ...skillForm,
+                        level: nextLevel,
+                        percent: LEVEL_TO_PERCENT[nextLevel],
+                      });
+                    }}
+                    className={INPUT_CLASS}
+                  >
+                    <option value="Proficient">Proficient</option>
+                    <option value="Comfortable">Comfortable</option>
+                    <option value="Foundational">Foundational</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="skill-note" className={LABEL_CLASS}>
+                    Practical context
                   </label>
                   <input
+                    id="skill-note"
+                    name="note"
                     type="text"
-                    placeholder="What you use this skill for..."
+                    placeholder="How you use this in projects…"
                     value={skillForm.note}
                     onChange={(e) => setSkillForm({ ...skillForm, note: e.target.value })}
-                    className="mt-1.5 block w-full rounded-xl border border-cream-300 bg-cream-50 px-3.5 py-2 text-sm outline-none focus:border-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-950"
+                    className={INPUT_CLASS}
                   />
                 </div>
 
-                <div className="flex gap-2 pt-2">
+                <div className="flex gap-2.5 pt-2">
                   <button
                     type="submit"
                     disabled={saving}
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-cocoa-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-cocoa-800 dark:bg-cocoa-500 dark:hover:bg-cocoa-400"
+                    className="flex-1 rounded-md bg-cocoa-700 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-cocoa-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 disabled:opacity-60 dark:bg-cocoa-400 dark:text-cocoa-950 dark:hover:bg-cocoa-300"
                   >
-                    <Plus className="h-4 w-4" />
-                    <span>{editingSkillId !== null ? 'Save Skill' : 'Add Skill'}</span>
+                    {saving
+                      ? 'Saving…'
+                      : editingSkillId !== null
+                        ? 'Save Skill'
+                        : 'Add Skill'}
                   </button>
                   {editingSkillId !== null && (
                     <button
@@ -1222,7 +1318,7 @@ export function AdminPortal({
                         setEditingSkillId(null);
                         setSkillForm(EMPTY_SKILL_FORM);
                       }}
-                      className="rounded-xl border border-cream-300 px-3.5 py-2 text-xs font-semibold text-cocoa-700 dark:border-cocoa-700 dark:text-cocoa-200"
+                      className="rounded-md border border-cream-300 bg-white px-3.5 py-2 text-sm font-medium text-cocoa-800 transition-colors hover:border-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-950 dark:text-cream-100"
                     >
                       Cancel
                     </button>
@@ -1231,32 +1327,31 @@ export function AdminPortal({
               </div>
             </form>
 
-            <div className="rounded-3xl border border-cream-200 bg-white p-6 lg:col-span-7 dark:border-cocoa-800 dark:bg-cocoa-900">
-              <h2 className="font-display text-lg font-bold text-cocoa-950 dark:text-white">
-                Current Skills ({skills.length})
-              </h2>
-              <div className="mt-4 divide-y divide-cream-200/80 dark:divide-cocoa-800">
+            <section className="lg:col-span-8">
+              <div className="border-b border-cream-200 pb-3 dark:border-cocoa-800">
+                <h2 className="font-display text-xl font-semibold text-cocoa-950 dark:text-white">
+                  Skills Directory ({skills.length})
+                </h2>
+              </div>
+
+              <div className="divide-y divide-cream-200 border-b border-cream-200 dark:divide-cocoa-800 dark:border-cocoa-800">
                 {skills.map((skill) => (
                   <div
                     key={skill.id}
-                    className="flex flex-wrap items-center justify-between gap-3 py-3.5"
+                    className="grid items-baseline gap-2 py-4 sm:grid-cols-12 sm:gap-4"
                   >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-display text-sm font-bold text-cocoa-950 dark:text-white">
-                          {skill.name}
-                        </span>
-                        <span className="rounded-full bg-cream-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-cocoa-700 dark:bg-cocoa-800 dark:text-cocoa-200">
-                          {skill.category} · {skill.level} ({skill.percent}%)
-                        </span>
-                      </div>
-                      {skill.note && (
-                        <p className="mt-0.5 text-xs text-cocoa-600 dark:text-cocoa-300">
-                          {skill.note}
-                        </p>
-                      )}
+                    <div className="sm:col-span-4">
+                      <p className="font-display text-base font-semibold text-cocoa-950 dark:text-white">
+                        {skill.name}
+                      </p>
+                      <p className="text-xs text-cocoa-500 dark:text-cocoa-400">
+                        {CATEGORY_LABELS[skill.category]} — {skill.level}
+                      </p>
                     </div>
-                    <div className="flex items-center gap-1.5">
+                    <p className="text-sm text-cocoa-700 sm:col-span-6 dark:text-cocoa-300">
+                      {skill.note}
+                    </p>
+                    <div className="flex items-center gap-4 text-xs font-medium sm:col-span-2 sm:justify-end">
                       <button
                         type="button"
                         onClick={() => {
@@ -1269,157 +1364,240 @@ export function AdminPortal({
                             note: skill.note,
                           });
                         }}
-                        aria-label={`Edit ${skill.name}`}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-cream-200 text-cocoa-700 hover:border-cocoa-400 dark:border-cocoa-700 dark:text-cocoa-200"
+                        className="text-cocoa-900 underline decoration-cream-300 underline-offset-4 transition-colors hover:text-cocoa-600 dark:text-cream-100 dark:decoration-cocoa-700"
                       >
-                        <Pencil className="h-3.5 w-3.5" />
+                        Edit
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDeleteSkill(skill)}
-                        aria-label={`Delete ${skill.name}`}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-cream-200 text-rose-700 hover:border-rose-400 dark:border-cocoa-700 dark:text-rose-300"
+                        className="text-rose-700 transition-colors hover:text-rose-900 dark:text-rose-300 dark:hover:text-rose-200"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        Delete
                       </button>
                     </div>
                   </div>
                 ))}
+                {skills.length === 0 && (
+                  <p className="py-6 text-sm text-cocoa-600 dark:text-cocoa-400">
+                    No skills listed yet. Add your first skill using the form.
+                  </p>
+                )}
               </div>
-            </div>
+            </section>
           </div>
         )}
 
         {/* PROJECTS TAB */}
         {activeTab === 'projects' && (
-          <div className="grid gap-6 lg:grid-cols-12">
+          <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
             <form
               onSubmit={handleProjectSubmit}
-              className="h-fit rounded-3xl border border-cream-200 bg-white p-6 lg:col-span-5 dark:border-cocoa-800 dark:bg-cocoa-900"
+              className="h-fit rounded-xl border border-cream-200 bg-cream-50 p-6 sm:p-7 lg:col-span-5 dark:border-cocoa-800 dark:bg-cocoa-900/60"
             >
-              <h2 className="font-display text-lg font-bold text-cocoa-950 dark:text-white">
-                {editingProjectId !== null ? 'Edit Project' : 'Add New Project'}
+              <h2 className="font-display text-xl font-semibold text-cocoa-950 dark:text-white">
+                {editingProjectId !== null ? 'Edit Project' : 'Add Project'}
               </h2>
 
-              <div className="mt-4 space-y-3.5">
-                <input
-                  type="text"
-                  required
-                  placeholder="Project Title"
-                  value={projectForm.title}
-                  onChange={(e) => setProjectForm({ ...projectForm, title: e.target.value })}
-                  className="block w-full rounded-xl border border-cream-300 bg-cream-50 px-3.5 py-2 text-sm outline-none focus:border-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-950"
-                />
-                <input
-                  type="text"
-                  placeholder="Subtitle (one-line tagline)"
-                  value={projectForm.subtitle}
-                  onChange={(e) => setProjectForm({ ...projectForm, subtitle: e.target.value })}
-                  className="block w-full rounded-xl border border-cream-300 bg-cream-50 px-3.5 py-2 text-sm outline-none focus:border-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-950"
-                />
-
-                <div className="grid grid-cols-2 gap-2.5">
-                  <select
-                    value={projectForm.category}
-                    onChange={(e) =>
-                      setProjectForm({
-                        ...projectForm,
-                        category: e.target.value as ProjectItem['category'],
-                      })
-                    }
-                    className="block w-full rounded-xl border border-cream-300 bg-cream-50 px-3 py-2 text-sm outline-none focus:border-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-950"
-                  >
-                    <option value="Web App">Web App</option>
-                    <option value="Full-Stack">Full-Stack</option>
-                    <option value="UI & Frontend">UI &amp; Frontend</option>
-                  </select>
-
-                  <select
-                    value={projectForm.status}
-                    onChange={(e) =>
-                      setProjectForm({
-                        ...projectForm,
-                        status: e.target.value as ProjectItem['status'],
-                      })
-                    }
-                    className="block w-full rounded-xl border border-cream-300 bg-cream-50 px-3 py-2 text-sm outline-none focus:border-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-950"
-                  >
-                    <option value="Live">Live</option>
-                    <option value="Completed">Completed</option>
-                    <option value="In Progress">In Progress</option>
-                  </select>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2.5">
+              <div className="mt-5 space-y-4">
+                <div>
+                  <label htmlFor="project-title" className={LABEL_CLASS}>
+                    Project title
+                  </label>
                   <input
+                    id="project-title"
+                    name="title"
                     type="text"
-                    placeholder="Year (e.g. 2026)"
-                    value={projectForm.year}
-                    onChange={(e) => setProjectForm({ ...projectForm, year: e.target.value })}
-                    className="block w-full rounded-xl border border-cream-300 bg-cream-50 px-3 py-2 text-sm outline-none focus:border-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-950"
+                    required
+                    placeholder="Windsurf — DSA Visualizer…"
+                    value={projectForm.title}
+                    onChange={(e) => setProjectForm({ ...projectForm, title: e.target.value })}
+                    className={INPUT_CLASS}
                   />
-                  <select
-                    value={projectForm.visualType}
+                </div>
+
+                <div>
+                  <label htmlFor="project-subtitle" className={LABEL_CLASS}>
+                    Subtitle
+                  </label>
+                  <input
+                    id="project-subtitle"
+                    name="subtitle"
+                    type="text"
+                    placeholder="Short one-line description…"
+                    value={projectForm.subtitle}
+                    onChange={(e) => setProjectForm({ ...projectForm, subtitle: e.target.value })}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="project-category" className={LABEL_CLASS}>
+                      Category
+                    </label>
+                    <select
+                      id="project-category"
+                      name="category"
+                      value={projectForm.category}
+                      onChange={(e) =>
+                        setProjectForm({
+                          ...projectForm,
+                          category: e.target.value as ProjectItem['category'],
+                        })
+                      }
+                      className={INPUT_CLASS}
+                    >
+                      <option value="Web App">Web App</option>
+                      <option value="Full-Stack">Full-Stack</option>
+                      <option value="UI & Frontend">UI &amp; Frontend</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label htmlFor="project-status" className={LABEL_CLASS}>
+                      Status
+                    </label>
+                    <select
+                      id="project-status"
+                      name="status"
+                      value={projectForm.status}
+                      onChange={(e) =>
+                        setProjectForm({
+                          ...projectForm,
+                          status: e.target.value as ProjectItem['status'],
+                        })
+                      }
+                      className={INPUT_CLASS}
+                    >
+                      <option value="Live">Live</option>
+                      <option value="Completed">Completed</option>
+                      <option value="In Progress">In Progress</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="project-year" className={LABEL_CLASS}>
+                      Year
+                    </label>
+                    <input
+                      id="project-year"
+                      name="year"
+                      type="text"
+                      placeholder="2026…"
+                      value={projectForm.year}
+                      onChange={(e) => setProjectForm({ ...projectForm, year: e.target.value })}
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="project-visual" className={LABEL_CLASS}>
+                      Preview graphic
+                    </label>
+                    <select
+                      id="project-visual"
+                      name="visualType"
+                      value={projectForm.visualType}
+                      onChange={(e) =>
+                        setProjectForm({
+                          ...projectForm,
+                          visualType: e.target.value as ProjectItem['visualType'],
+                        })
+                      }
+                      className={INPUT_CLASS}
+                    >
+                      <option value="windsurf">DSA &amp; charts</option>
+                      <option value="cms">Admin dashboard</option>
+                      <option value="weather">Weather layout</option>
+                      <option value="calculator">Utility app</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="project-summary" className={LABEL_CLASS}>
+                    Summary
+                  </label>
+                  <textarea
+                    id="project-summary"
+                    name="summary"
+                    rows={3}
+                    required
+                    placeholder="What the project does and your role…"
+                    value={projectForm.summary}
+                    onChange={(e) => setProjectForm({ ...projectForm, summary: e.target.value })}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="project-highlights" className={LABEL_CLASS}>
+                    Key highlights (one per line)
+                  </label>
+                  <textarea
+                    id="project-highlights"
+                    name="highlights"
+                    rows={3}
+                    placeholder="One key technical detail per line…"
+                    value={projectForm.highlightsText}
                     onChange={(e) =>
-                      setProjectForm({
-                        ...projectForm,
-                        visualType: e.target.value as ProjectItem['visualType'],
-                      })
+                      setProjectForm({ ...projectForm, highlightsText: e.target.value })
                     }
-                    className="block w-full rounded-xl border border-cream-300 bg-cream-50 px-3 py-2 text-sm outline-none focus:border-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-950"
-                  >
-                    <option value="windsurf">Visual: DSA / Charts</option>
-                    <option value="cms">Visual: Dashboard CMS</option>
-                    <option value="weather">Visual: Weather Cards</option>
-                    <option value="calculator">Visual: Utility App</option>
-                  </select>
-                </div>
-
-                <textarea
-                  rows={3}
-                  required
-                  placeholder="Project summary..."
-                  value={projectForm.summary}
-                  onChange={(e) => setProjectForm({ ...projectForm, summary: e.target.value })}
-                  className="block w-full rounded-xl border border-cream-300 bg-cream-50 px-3.5 py-2 text-sm outline-none focus:border-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-950"
-                />
-
-                <textarea
-                  rows={3}
-                  placeholder="Highlights (one bullet per line)"
-                  value={projectForm.highlightsText}
-                  onChange={(e) =>
-                    setProjectForm({ ...projectForm, highlightsText: e.target.value })
-                  }
-                  className="block w-full rounded-xl border border-cream-300 bg-cream-50 px-3.5 py-2 text-sm outline-none focus:border-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-950"
-                />
-
-                <input
-                  type="text"
-                  placeholder="Tech tags (comma-separated: React, PHP, MySQL)"
-                  value={projectForm.techText}
-                  onChange={(e) => setProjectForm({ ...projectForm, techText: e.target.value })}
-                  className="block w-full rounded-xl border border-cream-300 bg-cream-50 px-3.5 py-2 text-sm outline-none focus:border-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-950"
-                />
-
-                <div className="grid grid-cols-2 gap-2.5">
-                  <input
-                    type="url"
-                    placeholder="Live URL (optional)"
-                    value={projectForm.liveUrl}
-                    onChange={(e) => setProjectForm({ ...projectForm, liveUrl: e.target.value })}
-                    className="block w-full rounded-xl border border-cream-300 bg-cream-50 px-3 py-2 text-sm outline-none focus:border-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-950"
-                  />
-                  <input
-                    type="url"
-                    placeholder="GitHub Repo URL"
-                    value={projectForm.repoUrl}
-                    onChange={(e) => setProjectForm({ ...projectForm, repoUrl: e.target.value })}
-                    className="block w-full rounded-xl border border-cream-300 bg-cream-50 px-3 py-2 text-sm outline-none focus:border-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-950"
+                    className={INPUT_CLASS}
                   />
                 </div>
 
-                <label className="flex items-center gap-2 text-xs font-semibold text-cocoa-700 dark:text-cocoa-200">
+                <div>
+                  <label htmlFor="project-tech" className={LABEL_CLASS}>
+                    Technologies (comma-separated)
+                  </label>
+                  <input
+                    id="project-tech"
+                    name="tech"
+                    type="text"
+                    placeholder="React, TypeScript, PHP, MySQL…"
+                    value={projectForm.techText}
+                    onChange={(e) => setProjectForm({ ...projectForm, techText: e.target.value })}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="project-live-url" className={LABEL_CLASS}>
+                      Live URL
+                    </label>
+                    <input
+                      id="project-live-url"
+                      name="liveUrl"
+                      type="url"
+                      spellCheck={false}
+                      placeholder="https://…"
+                      value={projectForm.liveUrl}
+                      onChange={(e) => setProjectForm({ ...projectForm, liveUrl: e.target.value })}
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="project-repo-url" className={LABEL_CLASS}>
+                      GitHub URL
+                    </label>
+                    <input
+                      id="project-repo-url"
+                      name="repoUrl"
+                      type="url"
+                      spellCheck={false}
+                      placeholder="https://github.com/…"
+                      value={projectForm.repoUrl}
+                      onChange={(e) => setProjectForm({ ...projectForm, repoUrl: e.target.value })}
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                </div>
+
+                <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-medium text-cocoa-900 dark:text-cream-100">
                   <input
                     type="checkbox"
                     checked={projectForm.featured}
@@ -1428,17 +1606,20 @@ export function AdminPortal({
                     }
                     className="h-4 w-4 accent-cocoa-700"
                   />
-                  <span>Mark as Featured project</span>
+                  <span>Feature at top of Selected Work</span>
                 </label>
 
-                <div className="flex gap-2 pt-2">
+                <div className="flex gap-2.5 pt-2">
                   <button
                     type="submit"
                     disabled={saving}
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-cocoa-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-cocoa-800 dark:bg-cocoa-500 dark:hover:bg-cocoa-400"
+                    className="flex-1 rounded-md bg-cocoa-700 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-cocoa-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 disabled:opacity-60 dark:bg-cocoa-400 dark:text-cocoa-950 dark:hover:bg-cocoa-300"
                   >
-                    <Plus className="h-4 w-4" />
-                    <span>{editingProjectId !== null ? 'Save Project' : 'Create Project'}</span>
+                    {saving
+                      ? 'Saving…'
+                      : editingProjectId !== null
+                        ? 'Save Project'
+                        : 'Create Project'}
                   </button>
                   {editingProjectId !== null && (
                     <button
@@ -1447,7 +1628,7 @@ export function AdminPortal({
                         setEditingProjectId(null);
                         setProjectForm(EMPTY_PROJECT_FORM);
                       }}
-                      className="rounded-xl border border-cream-300 px-3.5 py-2 text-xs font-semibold text-cocoa-700 dark:border-cocoa-700 dark:text-cocoa-200"
+                      className="rounded-md border border-cream-300 bg-white px-3.5 py-2 text-sm font-medium text-cocoa-800 transition-colors hover:border-cocoa-600 dark:border-cocoa-700 dark:bg-cocoa-950 dark:text-cream-100"
                     >
                       Cancel
                     </button>
@@ -1456,176 +1637,178 @@ export function AdminPortal({
               </div>
             </form>
 
-            <div className="rounded-3xl border border-cream-200 bg-white p-6 lg:col-span-7 dark:border-cocoa-800 dark:bg-cocoa-900">
-              <h2 className="font-display text-lg font-bold text-cocoa-950 dark:text-white">
-                Projects ({projects.length})
-              </h2>
-              <div className="mt-4 space-y-3">
+            <section className="lg:col-span-7">
+              <div className="border-b border-cream-200 pb-3 dark:border-cocoa-800">
+                <h2 className="font-display text-xl font-semibold text-cocoa-950 dark:text-white">
+                  Published Projects ({projects.length})
+                </h2>
+              </div>
+
+              <div className="divide-y divide-cream-200 border-b border-cream-200 dark:divide-cocoa-800 dark:border-cocoa-800">
                 {projects.map((project) => (
-                  <div
-                    key={project.id}
-                    className="rounded-2xl border border-cream-200 bg-cream-50/70 p-4 dark:border-cocoa-800 dark:bg-cocoa-950/60"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="font-display text-base font-bold text-cocoa-950 dark:text-white">
+                  <article key={project.id} className="py-5">
+                    <div className="flex flex-wrap items-baseline justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+                          <h3 className="font-display text-lg font-semibold text-cocoa-950 dark:text-white">
                             {project.title}
                           </h3>
-                          <span className="rounded-full bg-cocoa-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-cocoa-800 dark:bg-cocoa-800 dark:text-cocoa-200">
-                            {project.status}
+                          <span className="text-xs tabular-nums text-cocoa-500 dark:text-cocoa-400">
+                            {project.category}, {project.year} — {project.status}
+                            {project.featured ? ' (Featured)' : ''}
                           </span>
-                          {project.featured && (
-                            <span className="rounded-full bg-cocoa-800 px-2 py-0.5 font-mono text-[10px] font-semibold text-cream-50">
-                              Featured
-                            </span>
-                          )}
                         </div>
-                        <p className="mt-1 text-xs text-cocoa-700 dark:text-cocoa-300">
+                        <p className="mt-1.5 max-w-[62ch] text-sm leading-relaxed text-cocoa-700 dark:text-cocoa-300">
                           {project.summary}
                         </p>
                       </div>
-                      <div className="flex shrink-0 items-center gap-1.5">
+
+                      <div className="flex shrink-0 items-center gap-4 text-xs font-medium">
                         <button
                           type="button"
                           onClick={() => startEditProject(project)}
-                          aria-label={`Edit ${project.title}`}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-cream-200 bg-white text-cocoa-700 hover:border-cocoa-400 dark:border-cocoa-700 dark:bg-cocoa-900 dark:text-cocoa-200"
+                          className="text-cocoa-900 underline decoration-cream-300 underline-offset-4 transition-colors hover:text-cocoa-600 dark:text-cream-100 dark:decoration-cocoa-700"
                         >
-                          <Pencil className="h-3.5 w-3.5" />
+                          Edit
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDeleteProject(project)}
-                          aria-label={`Delete ${project.title}`}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-cream-200 bg-white text-rose-700 hover:border-rose-400 dark:border-cocoa-700 dark:bg-cocoa-900 dark:text-rose-300"
+                          className="text-rose-700 transition-colors hover:text-rose-900 dark:text-rose-300 dark:hover:text-rose-200"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          Delete
                         </button>
                       </div>
                     </div>
-                  </div>
+                  </article>
                 ))}
+                {projects.length === 0 && (
+                  <p className="py-6 text-sm text-cocoa-600 dark:text-cocoa-400">
+                    No projects published yet. Create one using the form.
+                  </p>
+                )}
               </div>
-            </div>
+            </section>
           </div>
         )}
 
         {/* INQUIRIES TAB */}
         {activeTab === 'inquiries' && (
-          <div className="rounded-3xl border border-cream-200 bg-white p-6 dark:border-cocoa-800 dark:bg-cocoa-900">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <h2 className="font-display text-lg font-bold text-cocoa-950 dark:text-white">
-                  Contact Inquiries ({inquiries.length})
-                </h2>
-                <p className="text-xs text-cocoa-600 dark:text-cocoa-300">
-                  Messages submitted from your public portfolio contact form.
-                </p>
-              </div>
+          <section>
+            <div className="border-b border-cream-200 pb-4 dark:border-cocoa-800">
+              <h2 className="font-display text-2xl font-semibold text-cocoa-950 dark:text-white">
+                Contact Inquiries ({inquiries.length})
+              </h2>
+              <p className="mt-1 text-sm text-cocoa-600 dark:text-cocoa-300">
+                Messages submitted through your public Contact form.
+              </p>
             </div>
 
-            <div className="mt-5 space-y-3">
+            <div className="divide-y divide-cream-200 border-b border-cream-200 dark:divide-cocoa-800 dark:border-cocoa-800">
               {inquiries.map((inquiry) => (
-                <div
+                <article
                   key={inquiry.id}
-                  className={`rounded-2xl border p-4 transition-colors ${
+                  className={`py-6 ${
                     inquiry.isRead
-                      ? 'border-cream-200 bg-cream-50/50 dark:border-cocoa-800 dark:bg-cocoa-950/40'
-                      : 'border-cocoa-300 bg-cocoa-50/70 dark:border-cocoa-600 dark:bg-cocoa-800/60'
+                      ? ''
+                      : 'border-l-2 border-l-cocoa-700 pl-4 dark:border-l-cocoa-300'
                   }`}
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        {!inquiry.isRead && (
-                          <span className="h-2 w-2 rounded-full bg-cocoa-600 dark:bg-cocoa-300" />
-                        )}
-                        <h3 className="font-display text-sm font-bold text-cocoa-950 dark:text-white">
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                        <h3 className="font-display text-base font-semibold text-cocoa-950 dark:text-white">
                           {inquiry.subject}
                         </h3>
+                        {!inquiry.isRead && (
+                          <span className="text-xs font-semibold text-cocoa-600 dark:text-cocoa-300">
+                            Unread
+                          </span>
+                        )}
                       </div>
-                      <p className="mt-0.5 font-mono text-xs text-cocoa-600 dark:text-cocoa-300">
-                        From {inquiry.name} ({inquiry.email}) ·{' '}
-                        {new Date(inquiry.createdAt).toLocaleString()}
+                      <p className="mt-1 text-xs tabular-nums text-cocoa-500 dark:text-cocoa-400">
+                        From {inquiry.name} ({inquiry.email}) — {formatTimestamp(inquiry.createdAt)}
                       </p>
-                      <p className="mt-2.5 text-sm leading-relaxed text-cocoa-800 dark:text-cream-100">
+                      <p className="mt-3 max-w-[68ch] text-sm leading-[1.7] text-cocoa-800 dark:text-cream-100/85">
                         {inquiry.message}
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex shrink-0 flex-wrap items-center gap-4 text-xs font-medium">
                       <a
                         href={`mailto:${inquiry.email}?subject=${encodeURIComponent(`Re: ${inquiry.subject}`)}`}
-                        className="inline-flex items-center gap-1 rounded-lg border border-cream-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-cocoa-800 hover:border-cocoa-400 dark:border-cocoa-700 dark:bg-cocoa-900 dark:text-cream-100"
+                        className="text-cocoa-900 underline decoration-cream-300 underline-offset-4 transition-colors hover:text-cocoa-600 dark:text-cream-100 dark:decoration-cocoa-700"
                       >
-                        <ExternalLink className="h-3.5 w-3.5" />
-                        <span>Reply</span>
+                        Reply
                       </a>
                       <button
                         type="button"
                         onClick={() => handleToggleInquiryRead(inquiry)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-cream-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-cocoa-700 hover:border-cocoa-400 dark:border-cocoa-700 dark:bg-cocoa-900 dark:text-cocoa-200"
+                        className="text-cocoa-700 transition-colors hover:text-cocoa-950 dark:text-cocoa-300 dark:hover:text-white"
                       >
-                        <MailOpen className="h-3.5 w-3.5" />
-                        <span>{inquiry.isRead ? 'Mark Unread' : 'Mark Read'}</span>
+                        {inquiry.isRead ? 'Mark unread' : 'Mark read'}
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDeleteInquiry(inquiry)}
-                        aria-label="Delete inquiry"
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-cream-200 bg-white text-rose-700 hover:border-rose-400 dark:border-cocoa-700 dark:bg-cocoa-900 dark:text-rose-300"
+                        className="text-rose-700 transition-colors hover:text-rose-900 dark:text-rose-300 dark:hover:text-rose-200"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        Delete
                       </button>
                     </div>
                   </div>
-                </div>
+                </article>
               ))}
               {inquiries.length === 0 && (
-                <p className="py-6 text-center text-sm text-cocoa-500">
-                  No inquiries received yet.
+                <p className="py-8 text-sm text-cocoa-600 dark:text-cocoa-400">
+                  No contact inquiries received yet.
                 </p>
               )}
             </div>
-          </div>
+          </section>
         )}
 
         {/* ACTIVITY LOGS TAB */}
         {activeTab === 'logs' && (
-          <div className="rounded-3xl border border-cream-200 bg-white p-6 dark:border-cocoa-800 dark:bg-cocoa-900">
-            <h2 className="font-display text-lg font-bold text-cocoa-950 dark:text-white">
-              Activity Audit Trail ({logs.length})
-            </h2>
-            <div className="mt-4 overflow-x-auto">
+          <section>
+            <div className="border-b border-cream-200 pb-4 dark:border-cocoa-800">
+              <h2 className="font-display text-2xl font-semibold text-cocoa-950 dark:text-white">
+                Activity Logs ({logs.length})
+              </h2>
+              <p className="mt-1 text-sm text-cocoa-600 dark:text-cocoa-300">
+                Chronological record of sign-ins and content updates.
+              </p>
+            </div>
+
+            <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-cream-200 font-mono text-xs uppercase text-cocoa-500 dark:border-cocoa-800 dark:text-cocoa-300">
-                    <th className="py-3 pr-4">Action</th>
-                    <th className="py-3 pr-4">IP</th>
-                    <th className="py-3">Timestamp</th>
+                  <tr className="border-b border-cream-200 text-xs font-medium text-cocoa-500 dark:border-cocoa-800 dark:text-cocoa-400">
+                    <th className="py-3.5 pr-6 font-medium">Action</th>
+                    <th className="py-3.5 pr-6 font-medium">IP address</th>
+                    <th className="py-3.5 font-medium">Timestamp</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-cream-200/80 dark:divide-cocoa-800">
+                <tbody className="divide-y divide-cream-200 dark:divide-cocoa-800">
                   {logs.map((log) => (
                     <tr key={log.id}>
-                      <td className="py-3 pr-4 font-medium text-cocoa-900 dark:text-cream-100">
+                      <td className="py-3.5 pr-6 text-cocoa-900 dark:text-cream-100">
                         {log.action}
                       </td>
-                      <td className="py-3 pr-4 font-mono text-xs text-cocoa-500 dark:text-cocoa-400">
+                      <td className="py-3.5 pr-6 tabular-nums text-xs text-cocoa-500 dark:text-cocoa-400">
                         {log.ipAddress ?? '—'}
                       </td>
-                      <td className="py-3 font-mono text-xs text-cocoa-600 dark:text-cocoa-300">
-                        {new Date(log.createdAt).toLocaleString()}
+                      <td className="py-3.5 tabular-nums text-xs text-cocoa-600 dark:text-cocoa-300">
+                        {formatTimestamp(log.createdAt)}
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-          </div>
+          </section>
         )}
-      </div>
+      </main>
     </div>
   );
 }
