@@ -67,6 +67,11 @@
 
   --text-meta: 0.8125rem;
   --text-meta--line-height: 1.55;
+
+  /* Snappy ease-out; UI transitions stay under 250ms */
+  --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Three solid ink tones, so contrast holds on both white and cream surfaces */
@@ -74,18 +79,68 @@
   --ink: #1b120d;
   --ink-body: #44352b;
   --ink-muted: #6e5c50;
+
+  /* Paper schematic: 1px linework, graph grid, focus ring (all >= 3:1 non-text, ink >= 4.5:1) */
+  --line: #d1c4b6;
+  --line-strong: #a67852;
+  --grid: rgba(100, 60, 34, 0.07);
+  --focus: #643c22;
+  --grid-size: 32px;
 }
 
 .dark {
   --ink: #fcfaf8;
   --ink-body: #dcd1c6;
   --ink-muted: #ac9b8d;
+
+  --line: #4c2c18;
+  --line-strong: #a67852;
+  --grid: rgba(222, 203, 183, 0.06);
+  --focus: #decbb7;
 }
 
 @theme inline {
   --color-ink: var(--ink);
   --color-ink-body: var(--ink-body);
   --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-focus: var(--focus);
+}
+
+@utility paper-grid {
+  background-image:
+    linear-gradient(to right, var(--grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+  background-position: -1px -1px;
+}
+
+@utility hairline {
+  border: 1px solid var(--line);
+}
+
+@utility hairline-b {
+  border-bottom: 1px solid var(--line);
+}
+
+/* Monospace only for data, technical tags and measurements */
+@utility mono-readout {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  text-transform: uppercase;
+}
+
+@utility kbd-hint {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 0 0.3rem;
+  color: var(--ink-muted);
 }
 
 @layer base {
@@ -104,6 +159,16 @@
     color-scheme: dark;
     caret-color: var(--color-cocoa-300);
     scrollbar-color: var(--color-cocoa-700) var(--color-cocoa-950);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  section[id] {
+    scroll-margin-top: 5rem;
   }
 
   ::marker {
@@ -162,6 +227,17 @@
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
   }
 
   .hero-enter,

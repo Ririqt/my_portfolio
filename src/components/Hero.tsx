@@ -15,7 +15,7 @@ export function Hero({ profile }: HeroProps) {
   return (
     <section
       id="top"
-      className="border-b border-cream-200 bg-white pt-28 pb-20 sm:pt-36 sm:pb-24 lg:pt-36 lg:pb-28 dark:border-cocoa-800 dark:bg-cocoa-950"
+      className="paper-grid border-b border-cream-200 bg-white pt-28 pb-20 sm:pt-36 sm:pb-24 lg:pt-36 lg:pb-28 dark:border-cocoa-800 dark:bg-cocoa-950"
     >
       <div className="hero-enter mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16 xl:gap-20">

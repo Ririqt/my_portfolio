@@ -70,7 +70,7 @@ export function Navbar({ profile, isDark, onToggleTheme }: NavbarProps) {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 border-b border-cream-200 transition-colors duration-200 dark:border-cocoa-800 ${
+      className={`hairline-b fixed inset-x-0 top-0 z-50 transition-colors duration-150 ${
         scrolled
           ? 'bg-cream-50/95 backdrop-blur-sm dark:bg-cocoa-900/95'
           : 'bg-cream-50 dark:bg-cocoa-900'

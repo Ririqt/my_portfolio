@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { PROJECT_CATEGORIES, type ProjectCategory } from '../data/portfolio';
 import { resolveAssetUrl, type DynamicProject } from '../lib/api';
+import { FILTER_EVENT, FOCUS_TARGET_ATTR } from '../hooks/useGlobalShortcuts';
 import { ProjectVisual } from './ProjectVisual';
 
 interface ProjectsSectionProps {
@@ -20,6 +21,15 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
   const leadProject =
     selectedCategory === 'All' && filteredProjects.length > 0 ? filteredProjects[0] : null;
   const secondaryProjects = leadProject ? filteredProjects.slice(1) : filteredProjects;
+
+  useEffect(() => {
+    const onFilter = (event: Event) => {
+      const next = PROJECT_CATEGORIES[(event as CustomEvent<number>).detail];
+      if (next) setSelectedCategory(next);
+    };
+    window.addEventListener(FILTER_EVENT, onFilter);
+    return () => window.removeEventListener(FILTER_EVENT, onFilter);
+  }, []);
 
   useEffect(() => {
     if (!activeProject) return;
@@ -73,13 +83,15 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
             role="group"
             aria-label="Filter projects by category"
           >
-            {PROJECT_CATEGORIES.map((category) => {
+            {PROJECT_CATEGORIES.map((category, index) => {
               const isActive = selectedCategory === category;
               return (
                 <button
                   key={category}
                   type="button"
                   aria-pressed={isActive}
+                  aria-keyshortcuts={String(index + 1)}
+                  {...(index === 0 ? { [FOCUS_TARGET_ATTR]: '' } : {})}
                   onClick={() => setSelectedCategory(category)}
                   className={`relative py-1.5 text-small transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-cocoa-950 ${
                     isActive
@@ -88,6 +100,9 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
                   }`}
                 >
                   {category}
+                  <span className="kbd-hint ml-1.5 hidden lg:inline" aria-hidden="true">
+                    {index + 1}
+                  </span>
                 </button>
               );
             })}
