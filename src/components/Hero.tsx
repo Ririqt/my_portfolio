@@ -1,4 +1,5 @@
 import { resolveAssetUrl, type PortfolioProfileData } from '../lib/api';
+import { CircuitBackdrop } from './CircuitBackdrop';
 
 interface HeroProps {
   profile: PortfolioProfileData;
@@ -11,31 +12,26 @@ export function Hero({ profile }: HeroProps) {
   return (
     <section
       id="top"
-      className="border-b border-cream-200 bg-white pt-28 pb-20 sm:pt-36 sm:pb-24 lg:pt-36 lg:pb-28 dark:border-cocoa-800 dark:bg-cocoa-950"
+      className="paper-grid relative overflow-x-clip border-b border-cream-200 bg-white pt-28 pb-20 sm:pt-36 sm:pb-24 lg:pt-36 lg:pb-28 dark:border-cocoa-800 dark:bg-cocoa-950"
     >
-      <div className="hero-enter mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
+      <CircuitBackdrop />
+      <div className="hero-enter relative mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16 xl:gap-20">
           <div className="lg:col-span-7">
-            <p className="text-sm font-medium text-cocoa-600 sm:text-base dark:text-cocoa-300">
-              {profile.status}
-            </p>
-
-            <h1 className="mt-4 font-display text-4xl font-semibold tracking-[-0.03em] text-cocoa-950 sm:text-5xl lg:text-6xl xl:text-[4.5rem] xl:leading-[1.03] dark:text-white">
+            <h1 className="hero-name font-display text-[length:clamp(1.75rem,8vw,3.5rem)] leading-[0.98] font-semibold tracking-[-0.035em] whitespace-nowrap text-ink lg:text-[length:clamp(2.25rem,4.1vw,4rem)]">
               {profile.fullName}
             </h1>
 
-            <p className="mt-4 text-lg font-medium text-cocoa-700 sm:text-xl xl:text-2xl dark:text-cocoa-200">
-              {profile.role}
-            </p>
+            <p className="mt-9 text-title font-medium text-balance text-ink">{profile.role}</p>
 
-            <p className="mt-6 max-w-[58ch] text-base leading-[1.75] text-cocoa-800/85 sm:text-lg dark:text-cream-100/80">
+            <p className="mt-4 max-w-[56ch] text-lead text-ink-body max-sm:text-wrap">
               {profile.headlineSummary}
             </p>
 
             <div className="mt-9 flex flex-wrap items-center gap-4">
               <a
                 href="#projects"
-                className="inline-flex items-center justify-center rounded-md bg-cocoa-700 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-cocoa-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 sm:text-base dark:bg-cocoa-400 dark:text-cocoa-950 dark:hover:bg-cocoa-300 dark:focus-visible:ring-offset-cocoa-950"
+                className="inline-flex items-center justify-center rounded-md bg-cocoa-700 px-6 py-3 text-base font-medium text-white transition-colors hover:bg-cocoa-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 dark:bg-cocoa-400 dark:text-cocoa-950 dark:hover:bg-cocoa-300 dark:focus-visible:ring-offset-cocoa-950"
               >
                 View Selected Work
               </a>
@@ -43,39 +39,47 @@ export function Hero({ profile }: HeroProps) {
               <a
                 href={resumeHref}
                 download="Mharc_Reinald_Rigos_Resume.pdf"
-                className="inline-flex items-center justify-center rounded-md border border-cream-300 bg-white px-6 py-3 text-sm font-medium text-cocoa-900 transition-colors hover:border-cocoa-600 hover:bg-cream-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 sm:text-base dark:border-cocoa-700 dark:bg-transparent dark:text-cream-100 dark:hover:border-cocoa-400 dark:hover:bg-cocoa-900 dark:focus-visible:ring-offset-cocoa-950"
+                className="inline-flex items-center justify-center rounded-md border border-cream-300 bg-white px-6 py-3 text-base font-medium text-cocoa-900 transition-colors hover:border-cocoa-600 hover:bg-cream-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 dark:border-cocoa-700 dark:bg-transparent dark:text-cream-100 dark:hover:border-cocoa-400 dark:hover:bg-cocoa-900 dark:focus-visible:ring-offset-cocoa-950"
               >
                 Download Resume
               </a>
             </div>
 
-            <dl className="mt-14 grid grid-cols-1 gap-8 border-t border-cream-200 pt-8 sm:grid-cols-3 dark:border-cocoa-800">
+            <p className="mt-6 flex items-center gap-2.5 text-small font-medium text-ink">
+              <span
+                aria-hidden="true"
+                className="h-2 w-2 shrink-0 rounded-full bg-cocoa-500 dark:bg-cocoa-300"
+              />
+              {profile.status}
+            </p>
+
+            <dl className="mt-10 grid grid-cols-1 gap-8 border-t border-cream-200 pt-8 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 dark:border-cocoa-800">
               <div>
-                <dt className="text-xs font-medium text-cocoa-500 dark:text-cocoa-400">
+                <dt className="text-meta text-ink-muted">
                   Education
                 </dt>
-                <dd className="mt-1 text-sm font-medium text-cocoa-950 dark:text-cream-50">
+                <dd className="mt-1 text-small font-semibold text-ink">
                   {profile.degree}
                 </dd>
-                <dd className="text-xs text-cocoa-600 dark:text-cocoa-300">
+                <dd className="text-meta text-ink-body">
                   {profile.university}
                 </dd>
               </div>
 
               <div>
-                <dt className="text-xs font-medium text-cocoa-500 dark:text-cocoa-400">
+                <dt className="text-meta text-ink-muted">
                   Location
                 </dt>
-                <dd className="mt-1 text-sm font-medium text-cocoa-950 dark:text-cream-50">
+                <dd className="mt-1 text-small font-semibold text-ink">
                   {profile.location}
                 </dd>
-                <dd className="text-xs tabular-nums text-cocoa-600 dark:text-cocoa-300">
+                <dd className="text-meta tabular-nums text-ink-body">
                   {profile.graduation}
                 </dd>
               </div>
 
               <div>
-                <dt className="text-xs font-medium text-cocoa-500 dark:text-cocoa-400">
+                <dt className="text-meta text-ink-muted">
                   Profiles
                 </dt>
                 <dd className="mt-2 flex items-center gap-2.5">
@@ -180,7 +184,7 @@ export function Hero({ profile }: HeroProps) {
                   className="aspect-[4/5] w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.015]"
                 />
               </a>
-              <figcaption className="mt-3 flex items-center justify-between gap-2 text-xs text-cocoa-600 dark:text-cocoa-400">
+              <figcaption className="mt-3 flex items-center justify-between gap-2 text-meta text-ink-muted">
                 <span>
                   {profile.nickname} ({profile.firstName})
                 </span>

@@ -6,6 +6,8 @@ import { ExperienceSection } from './components/ExperienceSection';
 import { Footer } from './components/Footer';
 import { Hero } from './components/Hero';
 import { Navbar } from './components/Navbar';
+import { useGlobalShortcuts } from './hooks/useGlobalShortcuts';
+import { ResumeSection } from './components/ResumeSection';
 import { ProjectsSection } from './components/ProjectsSection';
 import { SkillsSection } from './components/SkillsSection';
 import {
@@ -23,6 +25,7 @@ function isAdminRoute(): boolean {
 }
 
 export function App() {
+  useGlobalShortcuts();
   const [isDark, setIsDark] = useState<boolean>(() => {
     if (typeof document === 'undefined') return false;
     return document.documentElement.classList.contains('dark');
@@ -127,7 +130,7 @@ export function App() {
   const skillCategories = groupSkillsByCategory(portfolio.skills);
 
   return (
-    <div className="min-h-screen bg-white text-cocoa-950 dark:bg-cocoa-950 dark:text-cream-50">
+    <div className="paper-grid min-h-screen bg-white text-cocoa-950 dark:bg-cocoa-950 dark:text-cream-50">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-cocoa-700 focus:px-4 focus:py-2 focus:text-sm font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-400"
@@ -147,6 +150,11 @@ export function App() {
         <AboutSection profile={portfolio.profile} />
         <SkillsSection categories={skillCategories} />
         <ExperienceSection />
+        <ResumeSection
+          profile={portfolio.profile}
+          projects={portfolio.projects}
+          skillCategories={skillCategories}
+        />
         <ContactSection profile={portfolio.profile} backendMode={backendMode} />
       </main>
 

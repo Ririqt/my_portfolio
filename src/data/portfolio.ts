@@ -76,7 +76,7 @@ export const PROFILE = {
    */
   formspreeEndpoint: '',
   headlineSummary:
-    'Computer Engineering student at PUP combining software development, web design, and hands-on QA testing to build clean, responsive, and dependable applications.',
+    'I combine software development, web design, and hands-on QA testing to build responsive, dependable applications.',
   aboutParagraphs: [
     "I'm Mharc Reinald Rigos — most people call me Rei. I'm pursuing a Bachelor of Science in Computer Engineering at the Polytechnic University of the Philippines (Class of 2027), with a strong focus on software engineering, web development, and system integration.",
     'From visualizing data structures and sorting algorithms in the browser to testing web applications across devices for broken links and usability issues, I enjoy bridging thoughtful user interfaces with solid engineering fundamentals.',

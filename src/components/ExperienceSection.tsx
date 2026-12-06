@@ -11,10 +11,10 @@ export function ExperienceSection() {
           {/* Work Experience */}
           <div className="grid gap-6 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-4">
-              <h2 className="font-display text-3xl font-semibold tracking-tight text-cocoa-950 sm:text-4xl dark:text-white">
+              <h2 className="font-display text-section text-ink">
                 Experience
               </h2>
-              <p className="mt-2 text-sm text-cocoa-600 dark:text-cocoa-400">
+              <p className="mt-3 max-w-[40ch] text-body text-ink-muted">
                 Hands-on web testing and quality assurance work.
               </p>
             </div>
@@ -24,23 +24,23 @@ export function ExperienceSection() {
                 <article key={`${item.role}-${item.organization}`} className="py-6 first:pt-5">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <div>
-                      <h3 className="font-display text-xl font-semibold text-cocoa-950 dark:text-white">
+                      <h3 className="font-display text-title text-ink">
                         {item.role}
                       </h3>
-                      <p className="mt-0.5 text-sm font-medium text-cocoa-700 dark:text-cocoa-300">
+                      <p className="mt-0.5 text-small font-semibold text-ink-body">
                         {item.organization}
                       </p>
                     </div>
-                    <span className="text-xs font-medium tabular-nums text-cocoa-500 dark:text-cocoa-400">
+                    <span className="text-meta font-medium tabular-nums text-ink-muted">
                       {item.period}
                     </span>
                   </div>
 
-                  <p className="mt-3 max-w-[62ch] text-sm leading-[1.7] text-cocoa-800/85 dark:text-cream-100/80">
+                  <p className="mt-4 max-w-[64ch] text-body text-ink">
                     {item.summary}
                   </p>
 
-                  <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-cocoa-700 dark:text-cocoa-300">
+                  <ul className="mt-4 max-w-[68ch] list-disc space-y-2 pl-5 text-body text-ink-body">
                     {item.bullets.map((bullet) => (
                       <li key={bullet}>{bullet}</li>
                     ))}
@@ -53,10 +53,10 @@ export function ExperienceSection() {
           {/* Student Organizations */}
           <div className="grid gap-6 border-t border-cream-200 pt-14 lg:grid-cols-12 lg:gap-12 dark:border-cocoa-800">
             <div className="lg:col-span-4">
-              <h3 className="font-display text-2xl font-semibold tracking-tight text-cocoa-950 dark:text-white">
+              <h3 className="font-display text-subsection text-ink">
                 Organizations
               </h3>
-              <p className="mt-2 text-sm text-cocoa-600 dark:text-cocoa-400">
+              <p className="mt-3 max-w-[40ch] text-body text-ink-muted">
                 Campus engineering and developer communities at PUP.
               </p>
             </div>
@@ -65,17 +65,17 @@ export function ExperienceSection() {
               {ORGANIZATIONS.map((org) => (
                 <div
                   key={org.name}
-                  className="grid gap-1 py-4 first:pt-0 sm:grid-cols-12 sm:gap-4"
+                  className="grid gap-1 py-5 sm:grid-cols-12 sm:gap-4 lg:first:pt-0"
                 >
                   <div className="sm:col-span-8">
-                    <h4 className="font-display text-base font-semibold text-cocoa-950 dark:text-white">
+                    <h4 className="font-sans text-item text-ink">
                       {org.name}
                     </h4>
-                    <p className="mt-0.5 text-sm text-cocoa-700 dark:text-cocoa-300">
+                    <p className="mt-0.5 text-small text-ink-body">
                       {org.focus}
                     </p>
                   </div>
-                  <div className="text-xs font-medium tabular-nums text-cocoa-500 sm:col-span-4 sm:text-right dark:text-cocoa-400">
+                  <div className="text-meta font-medium tabular-nums text-ink-muted sm:col-span-4 sm:text-right">
                     {org.period}
                   </div>
                 </div>
@@ -86,7 +86,7 @@ export function ExperienceSection() {
           {/* Certifications & Seminars */}
           <div className="grid gap-6 border-t border-cream-200 pt-14 lg:grid-cols-12 lg:gap-12 dark:border-cocoa-800">
             <div className="lg:col-span-4">
-              <h3 className="font-display text-2xl font-semibold tracking-tight text-cocoa-950 dark:text-white">
+              <h3 className="font-display text-subsection text-ink">
                 Seminars &amp; Training
               </h3>
             </div>
@@ -95,17 +95,17 @@ export function ExperienceSection() {
               {CERTIFICATIONS.map((cert) => (
                 <div
                   key={cert.title}
-                  className="grid gap-1 py-4 first:pt-0 sm:grid-cols-12 sm:gap-4"
+                  className="grid gap-1 py-5 sm:grid-cols-12 sm:gap-4 lg:first:pt-0"
                 >
                   <div className="sm:col-span-9">
-                    <h4 className="text-sm font-semibold text-cocoa-950 sm:text-base dark:text-white">
+                    <h4 className="font-sans text-item text-ink">
                       {cert.title}
                     </h4>
-                    <p className="mt-0.5 text-xs text-cocoa-600 dark:text-cocoa-400">
+                    <p className="mt-0.5 text-small text-ink-body">
                       {cert.issuer}
                     </p>
                   </div>
-                  <div className="text-xs font-medium tabular-nums text-cocoa-500 sm:col-span-3 sm:text-right dark:text-cocoa-400">
+                  <div className="text-meta font-medium tabular-nums text-ink-muted sm:col-span-3 sm:text-right">
                     {cert.date}
                   </div>
                 </div>

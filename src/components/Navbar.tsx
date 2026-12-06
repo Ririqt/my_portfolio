@@ -8,6 +8,7 @@ const NAV_ITEMS = [
   { id: 'about', label: 'About' },
   { id: 'skills', label: 'Skills' },
   { id: 'experience', label: 'Experience' },
+  { id: 'resume', label: 'Resume' },
   { id: 'contact', label: 'Contact' },
 ] as const;
 
@@ -70,7 +71,7 @@ export function Navbar({ profile, isDark, onToggleTheme }: NavbarProps) {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 border-b border-cream-200 transition-colors duration-200 dark:border-cocoa-800 ${
+      className={`hairline-b fixed inset-x-0 top-0 z-50 transition-colors duration-150 ${
         scrolled
           ? 'bg-cream-50/95 backdrop-blur-sm dark:bg-cocoa-900/95'
           : 'bg-cream-50 dark:bg-cocoa-900'
@@ -96,7 +97,7 @@ export function Navbar({ profile, isDark, onToggleTheme }: NavbarProps) {
                 href={`#${item.id}`}
                 aria-current={isActive ? 'page' : undefined}
                 onClick={() => setActiveSection(item.id)}
-                className={`relative py-1 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50 dark:focus-visible:ring-offset-cocoa-900 ${
+                className={`relative py-1 text-small transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50 dark:focus-visible:ring-offset-cocoa-900 ${
                   isActive
                     ? 'font-semibold text-cocoa-950 after:absolute after:inset-x-0 after:-bottom-1 after:h-[2px] after:bg-cocoa-800 dark:text-white dark:after:bg-cocoa-300'
                     : 'font-medium text-cocoa-700 hover:text-cocoa-950 dark:text-cocoa-200 dark:hover:text-white'
@@ -125,7 +126,7 @@ export function Navbar({ profile, isDark, onToggleTheme }: NavbarProps) {
           <a
             href={resumeHref}
             download="Mharc_Reinald_Rigos_Resume.pdf"
-            className="hidden rounded-md border border-cream-300 bg-white px-3.5 py-1.5 text-sm font-medium text-cocoa-950 transition-colors hover:border-cocoa-600 hover:bg-cream-100/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50 md:inline-flex dark:border-cocoa-700 dark:bg-cocoa-950/60 dark:text-cream-50 dark:hover:border-cocoa-400 dark:hover:bg-cocoa-800 dark:focus-visible:ring-offset-cocoa-900"
+            className="hidden rounded-md border border-cream-300 bg-white px-3.5 py-1.5 text-small font-medium text-cocoa-950 transition-colors hover:border-cocoa-600 hover:bg-cream-100/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50 md:inline-flex dark:border-cocoa-700 dark:bg-cocoa-950/60 dark:text-cream-50 dark:hover:border-cocoa-400 dark:hover:bg-cocoa-800 dark:focus-visible:ring-offset-cocoa-900"
           >
             Resume
           </a>
