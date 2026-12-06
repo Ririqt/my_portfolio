@@ -8,10 +8,6 @@ interface HeroProps {
 export function Hero({ profile }: HeroProps) {
   const portraitSrc = resolveAssetUrl(profile.portraitFile);
   const resumeHref = resolveAssetUrl(profile.resumeFile);
-  // Break the name between given names and surname, when the profile data allows it
-  const surname = profile.fullName.startsWith(`${profile.firstName} `)
-    ? profile.fullName.slice(profile.firstName.length + 1)
-    : '';
 
   return (
     <section
@@ -22,17 +18,11 @@ export function Hero({ profile }: HeroProps) {
       <div className="hero-enter relative mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16 xl:gap-20">
           <div className="lg:col-span-7">
-            <h1 className="hero-name font-display text-display text-ink lg:text-display-lg">
-              {surname ? (
-                <>
-                  <span className="block">{profile.firstName}</span> {surname}
-                </>
-              ) : (
-                profile.fullName
-              )}
+            <h1 className="hero-name font-display text-[length:clamp(1.75rem,8vw,3.5rem)] leading-[0.98] font-semibold tracking-[-0.035em] whitespace-nowrap text-ink lg:text-[length:clamp(2.25rem,4.1vw,4rem)]">
+              {profile.fullName}
             </h1>
 
-            <p className="mt-6 text-title font-medium text-balance text-ink">{profile.role}</p>
+            <p className="mt-9 text-title font-medium text-balance text-ink">{profile.role}</p>
 
             <p className="mt-4 max-w-[56ch] text-lead text-ink-body max-sm:text-wrap">
               {profile.headlineSummary}

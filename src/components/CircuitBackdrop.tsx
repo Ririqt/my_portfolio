@@ -68,7 +68,7 @@ function buildTraces(g: Geo): Trace[] {
   const q1 = half(g.tl + (g.tr - g.tl) * 0.2);
   const q3 = half(g.tl + (g.tr - g.tl) * 0.8);
   const xl = half(Math.max(6, g.tl - 12));
-  const xr = half(Math.min(g.tr + 14, w - 8));
+  const xr = half(Math.min(g.tr + 28, w - 8));
 
   // Feeders converge under the name and meet at its centre
   out.push(makeTrace([[0, lanes[0]], [xl, lanes[0]], [xl, busY], [q1, busY], [cx, busY]], 0.1, { 4: 'OUT' }));
