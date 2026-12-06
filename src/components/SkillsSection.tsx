@@ -18,11 +18,11 @@ export function SkillsSection({ categories }: SkillsSectionProps) {
     >
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
         <div className="flex flex-col justify-between gap-6 border-b border-cream-200 pb-6 md:flex-row md:items-end dark:border-cocoa-800">
-          <div className="max-w-md">
-            <h2 className="font-display text-3xl font-semibold tracking-tight text-cocoa-950 sm:text-4xl dark:text-white">
+          <div className="max-w-lg">
+            <h2 className="font-display text-section text-ink">
               Technical Skills
             </h2>
-            <p className="mt-2 text-base text-cocoa-700 dark:text-cocoa-300">
+            <p className="mt-3 text-lead text-ink-body">
               {activeCategory.description}
             </p>
           </div>
@@ -41,10 +41,10 @@ export function SkillsSection({ categories }: SkillsSectionProps) {
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => setActiveId(category.id)}
-                  className={`relative whitespace-nowrap pb-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-cocoa-950 ${
+                  className={`relative whitespace-nowrap py-1.5 text-small transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-cocoa-950 ${
                     isSelected
                       ? 'font-semibold text-cocoa-950 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-cocoa-700 dark:text-white dark:after:bg-cocoa-300'
-                      : 'text-cocoa-600 hover:text-cocoa-950 dark:text-cocoa-400 dark:hover:text-white'
+                      : 'text-ink-muted hover:text-cocoa-950 dark:hover:text-white'
                   }`}
                 >
                   {category.label}
@@ -58,22 +58,22 @@ export function SkillsSection({ categories }: SkillsSectionProps) {
           {activeCategory.items.map((skill) => (
             <div
               key={skill.name}
-              className="grid items-baseline gap-1.5 py-4 sm:grid-cols-12 sm:gap-6"
+              className="grid items-baseline gap-1 py-5 sm:grid-cols-12 sm:gap-6"
             >
-              <div className="font-display text-base font-semibold text-cocoa-950 sm:col-span-4 dark:text-white">
+              <div className="text-item text-ink sm:col-span-4">
                 {skill.name}
               </div>
-              <div className="text-sm text-cocoa-700 sm:col-span-6 dark:text-cocoa-300">
+              <div className="text-small text-ink-body sm:col-span-6">
                 {skill.note}
               </div>
-              <div className="text-xs font-medium text-cocoa-600 sm:col-span-2 sm:text-right dark:text-cocoa-400">
+              <div className="text-meta font-medium text-ink-muted sm:col-span-2 sm:text-right">
                 {skill.level}
               </div>
             </div>
           ))}
 
           {activeCategory.items.length === 0 && (
-            <p className="py-6 text-sm text-cocoa-600 dark:text-cocoa-400">
+            <p className="py-6 text-body text-ink-muted">
               No skills added to this category yet.
             </p>
           )}

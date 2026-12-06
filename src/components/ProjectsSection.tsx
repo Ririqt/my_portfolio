@@ -60,10 +60,10 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
         <div className="flex flex-col justify-between gap-6 border-b border-cream-200 pb-6 md:flex-row md:items-end dark:border-cocoa-800">
           <div>
-            <h2 className="font-display text-3xl font-semibold tracking-tight text-cocoa-950 sm:text-4xl dark:text-white">
+            <h2 className="font-display text-section text-ink">
               Selected Work
             </h2>
-            <p className="mt-2 max-w-[52ch] text-base text-cocoa-700 dark:text-cocoa-300">
+            <p className="mt-3 max-w-[52ch] text-lead text-ink-body">
               Web tools, coursework builds, and interfaces I have designed and shipped.
             </p>
           </div>
@@ -81,10 +81,10 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
                   type="button"
                   aria-pressed={isActive}
                   onClick={() => setSelectedCategory(category)}
-                  className={`relative pb-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-cocoa-950 ${
+                  className={`relative py-1.5 text-small transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-cocoa-950 ${
                     isActive
                       ? 'font-semibold text-cocoa-950 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-cocoa-700 dark:text-white dark:after:bg-cocoa-300'
-                      : 'text-cocoa-600 hover:text-cocoa-950 dark:text-cocoa-400 dark:hover:text-white'
+                      : 'text-ink-muted hover:text-cocoa-950 dark:hover:text-white'
                   }`}
                 >
                   {category}
@@ -102,28 +102,27 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
 
             <div className="flex flex-col justify-between p-7 sm:p-10 lg:col-span-6 lg:p-12">
               <div>
-                <p className="text-xs font-medium tabular-nums text-cocoa-500 dark:text-cocoa-400">
-                  Featured project, {leadProject.year} — {leadProject.status}
-                </p>
-
-                <h3 className="mt-3 font-display text-2xl font-semibold tracking-tight text-cocoa-950 sm:text-3xl dark:text-white">
+                <h3 className="font-display text-subsection text-ink">
                   {leadProject.title}
                 </h3>
 
-                <p className="mt-1 text-sm font-medium text-cocoa-600 dark:text-cocoa-300">
+                <p className="mt-2 text-small font-medium text-ink-muted">
                   {leadProject.subtitle}
                 </p>
 
-                <p className="mt-4 text-sm leading-[1.7] text-cocoa-800/85 sm:text-base dark:text-cream-100/80">
+                <p className="mt-5 max-w-[60ch] text-body text-ink-body">
                   {leadProject.summary}
                 </p>
 
-                <p className="mt-5 text-xs text-cocoa-600 dark:text-cocoa-400">
+                <p className="mt-5 text-meta font-medium text-ink-body">
                   {leadProject.tech.join(', ')}
+                </p>
+                <p className="mt-1 text-meta tabular-nums text-ink-muted">
+                  Featured project, {leadProject.year} — {leadProject.status}
                 </p>
               </div>
 
-              <div className="mt-7 flex flex-wrap items-center gap-5 border-t border-cream-200 pt-5 text-sm font-medium dark:border-cocoa-800">
+              <div className="mt-7 flex flex-wrap items-center gap-5 border-t border-cream-200 pt-5 text-small font-medium dark:border-cocoa-800">
                 <button
                   type="button"
                   onClick={() => setActiveProject(leadProject)}
@@ -172,29 +171,28 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
                 </div>
 
                 <div className="flex flex-1 flex-col p-6">
-                  <div className="flex items-center justify-between gap-2 text-xs text-cocoa-500 dark:text-cocoa-400">
+                  <h3 className="font-display text-title text-ink">
+                    {project.title}
+                  </h3>
+                  <p className="mt-1.5 text-small text-ink-muted">
+                    {project.subtitle}
+                  </p>
+
+                  <p className="mt-4 flex-1 text-small text-ink-body">
+                    {project.summary}
+                  </p>
+
+                  <p className="mt-5 text-meta font-medium text-ink-body">
+                    {project.tech.join(', ')}
+                  </p>
+                  <div className="mt-1 flex items-center justify-between gap-2 text-meta text-ink-muted">
                     <span>{project.category}</span>
                     <span className="tabular-nums">
                       {project.year}, {project.status}
                     </span>
                   </div>
 
-                  <h3 className="mt-2.5 font-display text-xl font-semibold text-cocoa-950 dark:text-white">
-                    {project.title}
-                  </h3>
-                  <p className="mt-1 text-sm text-cocoa-600 dark:text-cocoa-300">
-                    {project.subtitle}
-                  </p>
-
-                  <p className="mt-3 flex-1 text-sm leading-[1.65] text-cocoa-800/85 dark:text-cream-100/80">
-                    {project.summary}
-                  </p>
-
-                  <p className="mt-4 text-xs text-cocoa-500 dark:text-cocoa-400">
-                    {project.tech.join(', ')}
-                  </p>
-
-                  <div className="mt-5 flex flex-wrap items-center gap-4 border-t border-cream-200 pt-4 text-sm font-medium dark:border-cocoa-800">
+                  <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-cream-200 pt-4 text-small font-medium dark:border-cocoa-800">
                     <button
                       type="button"
                       onClick={() => setActiveProject(project)}
@@ -230,7 +228,7 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
         )}
 
         {filteredProjects.length === 0 && (
-          <p className="mt-10 text-sm text-cocoa-600 dark:text-cocoa-400">
+          <p className="mt-10 text-body text-ink-muted">
             No projects listed in this category yet.
           </p>
         )}
@@ -248,7 +246,7 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
             className="overscroll-contain max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-cream-200 bg-white dark:border-cocoa-800 dark:bg-cocoa-900"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="relative border-b border-cream-200 dark:border-cocoa-800">
+            <div className="relative border-b border-cream-200 dark:border-cocoa-800 [&_[data-visual-header]]:pr-14">
               {renderPreview(activeProject)}
               <button
                 type="button"
@@ -261,30 +259,29 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
             </div>
 
             <div className="p-6 sm:p-8">
-              <p className="text-xs font-medium tabular-nums text-cocoa-500 dark:text-cocoa-400">
-                {activeProject.role} — {activeProject.year}, {activeProject.status}
-              </p>
-
               <h3
                 id="project-modal-title"
-                className="mt-2 font-display text-2xl font-semibold text-cocoa-950 dark:text-white"
+                className="font-display text-subsection text-ink"
               >
                 {activeProject.title}
               </h3>
-              <p className="mt-1 text-sm text-cocoa-600 dark:text-cocoa-300">
+              <p className="mt-2 text-small font-medium text-ink-body">
                 {activeProject.subtitle}
               </p>
+              <p className="mt-1 text-meta tabular-nums text-ink-muted">
+                {activeProject.role} — {activeProject.year}, {activeProject.status}
+              </p>
 
-              <p className="mt-4 text-sm leading-[1.7] text-cocoa-800/85 sm:text-base dark:text-cream-100/80">
+              <p className="mt-5 text-body text-ink-body">
                 {activeProject.summary}
               </p>
 
               {activeProject.highlights.length > 0 && (
                 <div className="mt-6 border-t border-cream-200 pt-5 dark:border-cocoa-800">
-                  <h4 className="text-sm font-semibold text-cocoa-950 dark:text-white">
+                  <h4 className="font-sans text-item text-ink">
                     Key Highlights
                   </h4>
-                  <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-cocoa-800 dark:text-cream-100/85">
+                  <ul className="mt-3 list-disc space-y-2 pl-5 text-body text-ink-body">
                     {activeProject.highlights.map((item) => (
                       <li key={item}>{item}</li>
                     ))}
@@ -293,10 +290,10 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
               )}
 
               <div className="mt-6 border-t border-cream-200 pt-5 dark:border-cocoa-800">
-                <h4 className="text-sm font-semibold text-cocoa-950 dark:text-white">
+                <h4 className="font-sans text-item text-ink">
                   Built With
                 </h4>
-                <p className="mt-1.5 text-sm text-cocoa-700 dark:text-cocoa-300">
+                <p className="mt-1.5 text-small text-ink-body">
                   {activeProject.tech.join(', ')}
                 </p>
               </div>

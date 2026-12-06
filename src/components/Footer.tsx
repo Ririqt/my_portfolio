@@ -10,12 +10,12 @@ export function Footer({ profile, onOpenAdmin }: FooterProps) {
 
   return (
     <footer className="border-t border-cream-200 bg-white py-10 dark:border-cocoa-800 dark:bg-cocoa-950">
-      <div className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-4 px-6 text-sm sm:flex-row sm:items-center sm:px-10 lg:px-14">
-        <p className="text-cocoa-600 dark:text-cocoa-400">
+      <div className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-4 px-6 text-small sm:flex-row sm:items-center sm:px-10 lg:px-14">
+        <p className="text-ink-muted">
           © {year} {profile.fullName}
         </p>
 
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-cocoa-700 dark:text-cocoa-300">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-ink-body">
           {profile.socials.github && (
             <a
               href={profile.socials.github}

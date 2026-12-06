@@ -15,7 +15,7 @@ export function ProjectVisual({ type, tall = false }: ProjectVisualProps) {
         className={`flex ${heightClass} w-full flex-col justify-between bg-cocoa-900 p-6 text-cream-50 dark:bg-cocoa-950`}
         aria-hidden="true"
       >
-        <div className="flex items-center justify-between border-b border-cocoa-800 pb-3 text-xs text-cocoa-300">
+        <div data-visual-header className="flex items-center justify-between border-b border-cocoa-800 pb-3 text-xs text-cocoa-300">
           <span translate="no">windsurf.onrender.com</span>
           <span className="tabular-nums text-cream-200">Quick Sort · Binary Tree</span>
         </div>
@@ -63,7 +63,7 @@ export function ProjectVisual({ type, tall = false }: ProjectVisualProps) {
         className={`flex ${heightClass} w-full flex-col justify-between bg-cream-100 p-6 text-cocoa-900 dark:bg-cocoa-900 dark:text-cream-100`}
         aria-hidden="true"
       >
-        <div className="flex items-center justify-between border-b border-cream-300 pb-3 text-xs text-cocoa-600 dark:border-cocoa-800 dark:text-cocoa-300">
+        <div data-visual-header className="flex items-center justify-between border-b border-cream-300 pb-3 text-xs text-cocoa-600 dark:border-cocoa-800 dark:text-cocoa-300">
           <span>Owner Admin CMS</span>
           <span>PHP 8 · MySQL</span>
         </div>
@@ -104,7 +104,7 @@ export function ProjectVisual({ type, tall = false }: ProjectVisualProps) {
         className={`flex ${heightClass} w-full flex-col justify-between bg-cocoa-800 p-6 text-cream-50 dark:bg-cocoa-900`}
         aria-hidden="true"
       >
-        <div className="flex items-start justify-between">
+        <div data-visual-header className="flex items-start justify-between">
           <div>
             <p className="text-xs text-cocoa-200">Pasig City</p>
             <p className="mt-1 font-display text-3xl font-semibold tabular-nums">29°C</p>

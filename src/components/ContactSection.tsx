@@ -172,19 +172,19 @@ export function ContactSection({ profile, backendMode }: ContactSectionProps) {
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16 xl:gap-20">
           <div className="lg:col-span-5">
-            <h2 className="font-display text-3xl font-semibold tracking-tight text-cocoa-950 sm:text-4xl dark:text-white">
+            <h2 className="font-display text-section text-ink">
               Get in Touch
             </h2>
-            <p className="mt-3 max-w-[40ch] text-base leading-[1.7] text-cocoa-700 dark:text-cocoa-300">
+            <p className="mt-4 max-w-[40ch] text-lead text-ink-body">
               Open to software engineering, web development, and QA internship roles in Metro
               Manila, hybrid, or remote.
             </p>
 
             <div className="mt-8 border-t border-cream-200 pt-6 dark:border-cocoa-800">
-              <p className="text-xs font-medium text-cocoa-500 dark:text-cocoa-400">Direct email</p>
+              <p className="text-meta text-ink-muted">Direct email</p>
               <a
                 href={`mailto:${profile.email}`}
-                className="mt-1 block break-all font-display text-xl font-semibold text-cocoa-950 underline decoration-cream-300 underline-offset-4 transition-colors hover:text-cocoa-600 hover:decoration-cocoa-600 dark:text-white dark:decoration-cocoa-700 dark:hover:text-cocoa-300"
+                className="mt-1 block break-all font-display text-title text-ink underline decoration-cream-300 underline-offset-4 transition-colors hover:text-cocoa-600 hover:decoration-cocoa-600 dark:text-white dark:decoration-cocoa-700 dark:hover:text-cocoa-300"
               >
                 {profile.email}
               </a>
@@ -192,19 +192,19 @@ export function ContactSection({ profile, backendMode }: ContactSectionProps) {
                 <button
                   type="button"
                   onClick={handleCopyEmail}
-                  className="rounded-md border border-cream-300 bg-white px-3 py-1.5 text-xs font-medium text-cocoa-900 transition-colors hover:border-cocoa-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 dark:border-cocoa-700 dark:bg-cocoa-900 dark:text-cream-100 dark:hover:border-cocoa-400 dark:focus-visible:ring-offset-cocoa-950"
+                  className="rounded-md border border-cream-300 bg-white px-3 py-1.5 text-meta font-medium text-cocoa-900 transition-colors hover:border-cocoa-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 dark:border-cocoa-700 dark:bg-cocoa-900 dark:text-cream-100 dark:hover:border-cocoa-400 dark:focus-visible:ring-offset-cocoa-950"
                 >
                   {copied ? 'Copied' : 'Copy Email'}
                 </button>
-                <span aria-live="polite" className="text-xs text-cocoa-600 dark:text-cocoa-300">
+                <span aria-live="polite" className="text-meta text-ink-muted">
                   {copied ? 'Address copied to clipboard.' : ''}
                 </span>
               </div>
             </div>
 
-            <div className="mt-8 border-t border-cream-200 pt-6 text-sm dark:border-cocoa-800">
-              <p className="text-xs font-medium text-cocoa-500 dark:text-cocoa-400">Location</p>
-              <p className="mt-1 font-medium text-cocoa-950 dark:text-cream-50">
+            <div className="mt-8 border-t border-cream-200 pt-6 text-small dark:border-cocoa-800">
+              <p className="text-meta text-ink-muted">Location</p>
+              <p className="mt-1 font-semibold text-ink">
                 {profile.location}
               </p>
 
@@ -264,7 +264,7 @@ export function ContactSection({ profile, backendMode }: ContactSectionProps) {
               <div>
                 <label
                   htmlFor="contact-name"
-                  className="block text-sm font-medium text-cocoa-900 dark:text-cream-100"
+                  className="block text-small font-medium text-ink"
                 >
                   Name
                 </label>
@@ -278,14 +278,14 @@ export function ContactSection({ profile, backendMode }: ContactSectionProps) {
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   placeholder="Alex Santos…"
-                  className="mt-1.5 block w-full rounded-md border border-cream-300 bg-white px-3.5 py-2.5 text-sm text-cocoa-950 transition-colors placeholder:text-cocoa-400 focus-visible:border-cocoa-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600/30 dark:border-cocoa-700 dark:bg-cocoa-950 dark:text-white dark:focus-visible:border-cocoa-400"
+                  className="mt-1.5 block w-full rounded-md border border-cream-300 bg-white px-3.5 py-2.5 text-base text-cocoa-950 transition-colors placeholder:text-ink-muted focus-visible:border-cocoa-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600/30 dark:border-cocoa-700 dark:bg-cocoa-950 dark:text-white dark:focus-visible:border-cocoa-400"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="contact-email"
-                  className="block text-sm font-medium text-cocoa-900 dark:text-cream-100"
+                  className="block text-small font-medium text-ink"
                 >
                   Email
                 </label>
@@ -301,7 +301,7 @@ export function ContactSection({ profile, backendMode }: ContactSectionProps) {
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
                   placeholder="alex@company.com…"
-                  className="mt-1.5 block w-full rounded-md border border-cream-300 bg-white px-3.5 py-2.5 text-sm text-cocoa-950 transition-colors placeholder:text-cocoa-400 focus-visible:border-cocoa-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600/30 dark:border-cocoa-700 dark:bg-cocoa-950 dark:text-white dark:focus-visible:border-cocoa-400"
+                  className="mt-1.5 block w-full rounded-md border border-cream-300 bg-white px-3.5 py-2.5 text-base text-cocoa-950 transition-colors placeholder:text-ink-muted focus-visible:border-cocoa-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600/30 dark:border-cocoa-700 dark:bg-cocoa-950 dark:text-white dark:focus-visible:border-cocoa-400"
                 />
               </div>
             </div>
@@ -309,7 +309,7 @@ export function ContactSection({ profile, backendMode }: ContactSectionProps) {
             <div className="mt-5">
               <label
                 htmlFor="contact-subject"
-                className="block text-sm font-medium text-cocoa-900 dark:text-cream-100"
+                className="block text-small font-medium text-ink"
               >
                 Subject
               </label>
@@ -323,14 +323,14 @@ export function ContactSection({ profile, backendMode }: ContactSectionProps) {
                 value={form.subject}
                 onChange={(e) => setForm({ ...form, subject: e.target.value })}
                 placeholder="Internship opportunity or project inquiry…"
-                className="mt-1.5 block w-full rounded-md border border-cream-300 bg-white px-3.5 py-2.5 text-sm text-cocoa-950 transition-colors placeholder:text-cocoa-400 focus-visible:border-cocoa-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600/30 dark:border-cocoa-700 dark:bg-cocoa-950 dark:text-white dark:focus-visible:border-cocoa-400"
+                className="mt-1.5 block w-full rounded-md border border-cream-300 bg-white px-3.5 py-2.5 text-base text-cocoa-950 transition-colors placeholder:text-ink-muted focus-visible:border-cocoa-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600/30 dark:border-cocoa-700 dark:bg-cocoa-950 dark:text-white dark:focus-visible:border-cocoa-400"
               />
             </div>
 
             <div className="mt-5">
               <label
                 htmlFor="contact-message"
-                className="block text-sm font-medium text-cocoa-900 dark:text-cream-100"
+                className="block text-small font-medium text-ink"
               >
                 Message
               </label>
@@ -343,7 +343,7 @@ export function ContactSection({ profile, backendMode }: ContactSectionProps) {
                 value={form.message}
                 onChange={(e) => setForm({ ...form, message: e.target.value })}
                 placeholder="Share a few details about the role, team, or project…"
-                className="mt-1.5 block w-full resize-y rounded-md border border-cream-300 bg-white px-3.5 py-2.5 text-sm text-cocoa-950 transition-colors placeholder:text-cocoa-400 focus-visible:border-cocoa-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600/30 dark:border-cocoa-700 dark:bg-cocoa-950 dark:text-white dark:focus-visible:border-cocoa-400"
+                className="mt-1.5 block w-full resize-y rounded-md border border-cream-300 bg-white px-3.5 py-2.5 text-base text-cocoa-950 transition-colors placeholder:text-ink-muted focus-visible:border-cocoa-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600/30 dark:border-cocoa-700 dark:bg-cocoa-950 dark:text-white dark:focus-visible:border-cocoa-400"
               />
             </div>
 
@@ -351,7 +351,7 @@ export function ContactSection({ profile, backendMode }: ContactSectionProps) {
               {feedback && (
                 <p
                   role={status === 'error' ? 'alert' : 'status'}
-                  className={`rounded-md border px-3.5 py-2.5 text-xs font-medium sm:text-sm ${
+                  className={`rounded-md border px-3.5 py-2.5 text-small font-medium ${
                     status === 'error'
                       ? 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-950/40 dark:text-rose-200'
                       : 'border-cream-300 bg-cream-50 text-cocoa-900 dark:border-cocoa-700 dark:bg-cocoa-800/70 dark:text-cream-100'
@@ -363,13 +363,13 @@ export function ContactSection({ profile, backendMode }: ContactSectionProps) {
             </div>
 
             <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-              <p className="text-xs text-cocoa-500 dark:text-cocoa-400">
+              <p className="text-meta text-ink-muted">
                 Usually responds within 1–2 days.
               </p>
               <button
                 type="submit"
                 disabled={status === 'submitting'}
-                className="inline-flex items-center justify-center rounded-md bg-cocoa-700 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-cocoa-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-cocoa-400 dark:text-cocoa-950 dark:hover:bg-cocoa-300 dark:focus-visible:ring-offset-cocoa-900"
+                className="inline-flex items-center justify-center rounded-md bg-cocoa-700 px-5 py-2.5 text-small font-medium text-white transition-colors hover:bg-cocoa-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-cocoa-400 dark:text-cocoa-950 dark:hover:bg-cocoa-300 dark:focus-visible:ring-offset-cocoa-900"
               >
                 {status === 'submitting' ? 'Sending…' : 'Send Message'}
               </button>
