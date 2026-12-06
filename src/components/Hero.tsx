@@ -1,4 +1,5 @@
 import { resolveAssetUrl, type PortfolioProfileData } from '../lib/api';
+import { CircuitBackdrop } from './CircuitBackdrop';
 
 interface HeroProps {
   profile: PortfolioProfileData;
@@ -15,12 +16,13 @@ export function Hero({ profile }: HeroProps) {
   return (
     <section
       id="top"
-      className="paper-grid border-b border-cream-200 bg-white pt-28 pb-20 sm:pt-36 sm:pb-24 lg:pt-36 lg:pb-28 dark:border-cocoa-800 dark:bg-cocoa-950"
+      className="paper-grid relative overflow-x-clip border-b border-cream-200 bg-white pt-28 pb-20 sm:pt-36 sm:pb-24 lg:pt-36 lg:pb-28 dark:border-cocoa-800 dark:bg-cocoa-950"
     >
-      <div className="hero-enter mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
+      <CircuitBackdrop />
+      <div className="hero-enter relative mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16 xl:gap-20">
           <div className="lg:col-span-7">
-            <h1 className="font-display text-display text-ink lg:text-display-lg">
+            <h1 className="hero-name font-display text-display text-ink lg:text-display-lg">
               {surname ? (
                 <>
                   <span className="block">{profile.firstName}</span> {surname}
