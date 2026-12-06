@@ -1,53 +1,86 @@
-import { useEffect, useState } from 'react';
-import { X } from 'lucide-react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronDown, Search, X } from 'lucide-react';
 import { PROJECT_CATEGORIES, type ProjectCategory } from '../data/portfolio';
 import { resolveAssetUrl, type DynamicProject } from '../lib/api';
 import { FILTER_EVENT, FOCUS_TARGET_ATTR } from '../hooks/useGlobalShortcuts';
 import { ProjectVisual } from './ProjectVisual';
+import { ProjectDemo } from './ProjectDemos';
 
 interface ProjectsSectionProps {
   projects: DynamicProject[];
 }
 
+type ViewMode = 'cards' | 'spec' | 'timeline';
+const VIEWS: { id: ViewMode; label: string }[] = [
+  { id: 'cards', label: 'Cards' },
+  { id: 'spec', label: 'Spec-sheet' },
+  { id: 'timeline', label: 'Timeline' },
+];
+
+const FOCUS =
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+const MONO = 'font-mono text-[11px] uppercase tracking-wide tabular-nums';
+const LINK = `text-cocoa-700 underline underline-offset-4 hover:text-cocoa-950 dark:text-cocoa-300 dark:hover:text-white ${FOCUS}`;
+
+const idx = (i: number) => `P${String(i + 1).padStart(2, '0')}`;
+const yearKey = (y: string) => parseInt(y.slice(0, 4), 10) || 0;
+
 export function ProjectsSection({ projects }: ProjectsSectionProps) {
-  const [selectedCategory, setSelectedCategory] = useState<ProjectCategory>('All');
-  const [activeProject, setActiveProject] = useState<DynamicProject | null>(null);
+  const [category, setCategory] = useState<ProjectCategory>('All');
+  const [query, setQuery] = useState('');
+  const [view, setView] = useState<ViewMode>('cards');
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
 
-  const filteredProjects =
-    selectedCategory === 'All'
-      ? projects
-      : projects.filter((project) => project.category === selectedCategory);
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return projects.filter((p) => {
+      if (category !== 'All' && p.category !== category) return false;
+      if (!q) return true;
+      return [p.title, p.subtitle, p.summary, p.category, p.role, p.year, p.status, ...p.tech]
+        .join(' ')
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [projects, category, query]);
 
-  const leadProject =
-    selectedCategory === 'All' && filteredProjects.length > 0 ? filteredProjects[0] : null;
-  const secondaryProjects = leadProject ? filteredProjects.slice(1) : filteredProjects;
+  const ordered = useMemo(
+    () => (view === 'timeline' ? [...filtered].sort((a, b) => yearKey(a.year) - yearKey(b.year)) : filtered),
+    [filtered, view],
+  );
+  const openId = filtered.some((p) => p.id === expandedId) ? expandedId : null;
 
+  // 1-4 shortcuts (dispatched by useGlobalShortcuts)
   useEffect(() => {
     const onFilter = (event: Event) => {
       const next = PROJECT_CATEGORIES[(event as CustomEvent<number>).detail];
-      if (next) setSelectedCategory(next);
+      if (next) setCategory(next);
     };
     window.addEventListener(FILTER_EVENT, onFilter);
     return () => window.removeEventListener(FILTER_EVENT, onFilter);
   }, []);
 
+  // Escape collapses the open panel and returns focus to its trigger
   useEffect(() => {
-    if (!activeProject) return;
+    if (!openId) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setActiveProject(null);
+      if (event.key !== 'Escape' || event.target === searchRef.current) return;
+      setExpandedId(null);
+      requestAnimationFrame(() =>
+        document.querySelector<HTMLElement>(`[data-trigger="${openId}"]`)?.focus({ preventScroll: true }),
+      );
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeProject]);
+  }, [openId]);
 
-  function renderPreview(project: DynamicProject, tall = false) {
+  const toggle = (id: string) => setExpandedId((cur) => (cur === id ? null : id));
+  const total = String(projects.length).padStart(2, '0');
+
+  function preview(project: DynamicProject) {
     if (project.imageUrl) {
       return (
-        <div
-          className={`w-full overflow-hidden bg-cream-100 dark:bg-cocoa-900 ${
-            tall ? 'h-64 sm:h-72 lg:h-full lg:min-h-[20rem]' : 'h-52'
-          }`}
-        >
+        <div className="h-52 w-full overflow-hidden bg-cream-100 dark:bg-cocoa-900">
           <img
             src={resolveAssetUrl(project.imageUrl)}
             alt={project.title}
@@ -59,8 +92,114 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
         </div>
       );
     }
-    return <ProjectVisual type={project.visualType} tall={tall} />;
+    return <ProjectVisual type={project.visualType} />;
   }
+
+  function trigger(project: DynamicProject, className = '') {
+    const open = openId === project.id;
+    return (
+      <button
+        type="button"
+        data-trigger={project.id}
+        onClick={(e) => {
+          e.stopPropagation();
+          toggle(project.id);
+        }}
+        aria-expanded={open}
+        aria-controls={`panel-${project.id}`}
+        title={open ? 'Collapse details' : 'Expand details'}
+        className={`text-left ${FOCUS} ${className}`}
+      >
+        {project.title}
+      </button>
+    );
+  }
+
+  function links(project: DynamicProject, relative = false) {
+    if (!project.liveUrl && !project.repoUrl) return null;
+    return (
+      <div className={`flex flex-wrap items-center gap-x-5 gap-y-1 text-small font-medium ${relative ? 'relative z-10' : ''}`}>
+        {project.liveUrl && (
+          <a href={project.liveUrl} target="_blank" rel="noreferrer" className={LINK}>
+            Open Live Site
+          </a>
+        )}
+        {project.repoUrl && (
+          <a href={project.repoUrl} target="_blank" rel="noreferrer" className={LINK}>
+            Source on GitHub
+          </a>
+        )}
+      </div>
+    );
+  }
+
+  function panel(project: DynamicProject) {
+    return (
+      <div
+        id={`panel-${project.id}`}
+        role="region"
+        aria-labelledby={`title-${project.id}`}
+        className="reveal border-t border-line-strong bg-cream-50 p-5 sm:p-7 dark:bg-cocoa-950/60"
+      >
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <p className={`${MONO} text-ink-muted`}>Detail · {project.id}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setExpandedId(null);
+              requestAnimationFrame(() =>
+                document.querySelector<HTMLElement>(`[data-trigger="${project.id}"]`)?.focus({ preventScroll: true }),
+              );
+            }}
+            title="Close details"
+            aria-label="Close details"
+            className={`inline-flex h-8 w-8 items-center justify-center border border-line-strong text-ink hover:bg-cream-100 dark:hover:bg-cocoa-800 ${FOCUS}`}
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="grid gap-8 lg:grid-cols-2">
+          <div className="min-w-0">
+            <p className="text-small font-medium text-ink-body">{project.subtitle}</p>
+            <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 border-y border-line py-3">
+              {[
+                ['Role', project.role],
+                ['Year', project.year],
+                ['Status', project.status],
+                ['Category', project.category],
+              ].map(([k, v]) => (
+                <div key={k} className="contents">
+                  <dt className={`${MONO} text-ink-muted`}>{k}</dt>
+                  <dd className="font-mono text-xs text-ink">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-4 text-body text-ink-body">{project.summary}</p>
+            {project.highlights.length > 0 && (
+              <ul className="mt-4 list-disc space-y-2 pl-5 text-small text-ink-body">
+                {project.highlights.map((h) => (
+                  <li key={h}>{h}</li>
+                ))}
+              </ul>
+            )}
+            <p className="mt-4 font-mono text-xs text-ink-body">{project.tech.join(', ')}</p>
+            <div className="mt-5">{links(project)}</div>
+          </div>
+          <div className="min-w-0 lg:border-l lg:border-line lg:pl-8">
+            <ProjectDemo project={project} />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const chip = (active: boolean) =>
+    `border px-3 py-1.5 text-small transition-colors ${FOCUS} ${
+      active
+        ? 'border-ink bg-ink font-semibold text-cream-50 dark:text-cocoa-950'
+        : 'border-line-strong text-ink-body hover:bg-cream-100 dark:hover:bg-cocoa-800'
+    }`;
 
   return (
     <section
@@ -68,277 +207,239 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
       className="border-b border-cream-200 bg-cream-50 py-20 sm:py-28 dark:border-cocoa-800 dark:bg-cocoa-900/35"
     >
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
-        <div className="flex flex-col justify-between gap-6 border-b border-cream-200 pb-6 md:flex-row md:items-end dark:border-cocoa-800">
-          <div>
-            <h2 className="font-display text-section text-ink">
-              Selected Work
-            </h2>
-            <p className="mt-3 max-w-[52ch] text-lead text-ink-body">
-              Web tools, coursework builds, and interfaces I have designed and shipped.
-            </p>
+        <div className="border-b border-line pb-6">
+          <h2 className="font-display text-section text-ink">Selected Work</h2>
+          <p className="mt-3 max-w-[52ch] text-lead text-ink-body">
+            Web tools, coursework builds, and interfaces I have designed and shipped.
+          </p>
+        </div>
+
+        {/* Controls */}
+        <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div role="group" aria-label="Filter projects by category" className="flex flex-wrap gap-2">
+            {PROJECT_CATEGORIES.map((c, i) => (
+              <button
+                key={c}
+                type="button"
+                aria-pressed={category === c}
+                aria-keyshortcuts={String(i + 1)}
+                onClick={() => setCategory(c)}
+                className={chip(category === c)}
+              >
+                {c}
+                <span className="ml-1.5 hidden font-mono text-[11px] opacity-80 lg:inline" aria-hidden="true">
+                  {i + 1}
+                </span>
+              </button>
+            ))}
           </div>
 
-          <div
-            className="flex flex-wrap gap-x-5 gap-y-2"
-            role="group"
-            aria-label="Filter projects by category"
-          >
-            {PROJECT_CATEGORIES.map((category, index) => {
-              const isActive = selectedCategory === category;
-              return (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="relative">
+              <label htmlFor="project-search" className="sr-only">
+                Search projects
+              </label>
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" aria-hidden="true" />
+              <input
+                id="project-search"
+                ref={searchRef}
+                {...{ [FOCUS_TARGET_ATTR]: '' }}
+                type="text"
+                value={query}
+                placeholder="Search projects"
+                aria-keyshortcuts="/"
+                autoComplete="off"
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    if (query) setQuery('');
+                    else e.currentTarget.blur();
+                  }
+                }}
+                className={`h-10 w-full border border-line-strong bg-white pl-9 pr-16 text-small text-ink placeholder:text-ink-muted sm:w-64 dark:bg-cocoa-950 ${FOCUS}`}
+              />
+              <span className="absolute right-3 top-1/2 -translate-y-1/2">
+                {query ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuery('');
+                      searchRef.current?.focus();
+                    }}
+                    title="Clear search"
+                    aria-label="Clear search"
+                    className={`inline-flex h-6 w-6 items-center justify-center text-ink-body hover:text-ink ${FOCUS}`}
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                ) : (
+                  <span className="kbd-hint hidden lg:inline" aria-hidden="true">
+                    /
+                  </span>
+                )}
+              </span>
+            </div>
+
+            <div role="group" aria-label="Project view" className="flex">
+              {VIEWS.map((v) => (
                 <button
-                  key={category}
+                  key={v.id}
                   type="button"
-                  aria-pressed={isActive}
-                  aria-keyshortcuts={String(index + 1)}
-                  {...(index === 0 ? { [FOCUS_TARGET_ATTR]: '' } : {})}
-                  onClick={() => setSelectedCategory(category)}
-                  className={`relative py-1.5 text-small transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-cocoa-950 ${
-                    isActive
-                      ? 'font-semibold text-cocoa-950 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-cocoa-700 dark:text-white dark:after:bg-cocoa-300'
-                      : 'text-ink-muted hover:text-cocoa-950 dark:hover:text-white'
+                  aria-pressed={view === v.id}
+                  onClick={() => setView(v.id)}
+                  className={`${chip(view === v.id)} -ml-px first:ml-0`}
+                >
+                  {v.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <p className={`mt-4 ${MONO} text-ink-body`} role="status" aria-live="polite">
+          {String(filtered.length).padStart(2, '0')} / {total} matching
+        </p>
+
+        {/* Views */}
+        {filtered.length === 0 ? (
+          <div className="mt-6 border border-dashed border-line-strong p-10 text-center">
+            <p className="font-display text-title text-ink">No projects match</p>
+            <p className="mt-2 text-small text-ink-body">
+              Adjust the category or search to see more work.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setCategory('All');
+                setQuery('');
+              }}
+              className={`mt-5 border border-line-strong px-4 py-1.5 text-small font-medium text-ink hover:bg-cream-100 dark:hover:bg-cocoa-800 ${FOCUS}`}
+            >
+              Reset filters
+            </button>
+          </div>
+        ) : view === 'cards' ? (
+          <div key="cards" className="reveal mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {ordered.map((p) => {
+              const open = openId === p.id;
+              return (
+                <article
+                  key={p.id}
+                  className={`flex flex-col border bg-white dark:bg-cocoa-900/80 ${
+                    open ? 'border-line-strong md:col-span-full' : 'border-line hover:border-line-strong'
                   }`}
                 >
-                  {category}
-                  <span className="kbd-hint ml-1.5 hidden lg:inline" aria-hidden="true">
-                    {index + 1}
-                  </span>
-                </button>
+                  <div className="relative flex flex-1 flex-col">
+                    <div className="border-b border-line">{preview(p)}</div>
+                    <div className="flex flex-1 flex-col p-5">
+                      <div className={`flex items-center justify-between ${MONO} text-ink-muted`}>
+                        <span>{idx(projects.indexOf(p))} · {p.category}</span>
+                        <span>{p.year} · {p.status}</span>
+                      </div>
+                      <h3
+                        id={`title-${p.id}`}
+                        className="mt-3 font-display text-title text-ink after:absolute after:inset-0 after:content-['']"
+                      >
+                        <span className="inline-flex items-start gap-2">
+                          {trigger(p)}
+                          <ChevronDown
+                            aria-hidden="true"
+                            className={`mt-1.5 h-4 w-4 shrink-0 text-ink-muted transition-transform ${open ? 'rotate-180' : ''}`}
+                          />
+                        </span>
+                      </h3>
+                      <p className="mt-1.5 text-small text-ink-muted">{p.subtitle}</p>
+                      <p className="mt-4 flex-1 text-small text-ink-body">{p.summary}</p>
+                      <p className="mt-4 font-mono text-xs text-ink-body">{p.tech.join(', ')}</p>
+                      <div className="mt-4 border-t border-line pt-4">{links(p, true)}</div>
+                    </div>
+                  </div>
+                  {open && panel(p)}
+                </article>
               );
             })}
           </div>
-        </div>
-
-        {leadProject && (
-          <article className="mt-10 grid overflow-hidden rounded-xl border border-cream-200 bg-white lg:grid-cols-12 dark:border-cocoa-800 dark:bg-cocoa-900/80">
-            <div className="border-b border-cream-200 lg:col-span-6 lg:border-b-0 lg:border-r dark:border-cocoa-800">
-              {renderPreview(leadProject, true)}
-            </div>
-
-            <div className="flex flex-col justify-between p-7 sm:p-10 lg:col-span-6 lg:p-12">
-              <div>
-                <h3 className="font-display text-subsection text-ink">
-                  {leadProject.title}
-                </h3>
-
-                <p className="mt-2 text-small font-medium text-ink-muted">
-                  {leadProject.subtitle}
-                </p>
-
-                <p className="mt-5 max-w-[60ch] text-body text-ink-body">
-                  {leadProject.summary}
-                </p>
-
-                <p className="mt-5 text-meta font-medium text-ink-body">
-                  {leadProject.tech.join(', ')}
-                </p>
-                <p className="mt-1 text-meta tabular-nums text-ink-muted">
-                  Featured project, {leadProject.year} — {leadProject.status}
-                </p>
-              </div>
-
-              <div className="mt-7 flex flex-wrap items-center gap-5 border-t border-cream-200 pt-5 text-small font-medium dark:border-cocoa-800">
-                <button
-                  type="button"
-                  onClick={() => setActiveProject(leadProject)}
-                  className="text-cocoa-950 underline decoration-cocoa-400 underline-offset-4 transition-colors hover:text-cocoa-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 dark:text-white dark:hover:text-cocoa-300 dark:focus-visible:ring-offset-cocoa-900"
-                >
-                  Read Project Notes
-                </button>
-                {leadProject.liveUrl && (
-                  <a
-                    href={leadProject.liveUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="rounded-md bg-cocoa-700 px-3.5 py-1.5 text-white transition-colors hover:bg-cocoa-800 dark:bg-cocoa-400 dark:text-cocoa-950 dark:hover:bg-cocoa-300"
-                  >
-                    Open Live Site
-                  </a>
-                )}
-                {leadProject.repoUrl && (
-                  <a
-                    href={leadProject.repoUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-cocoa-700 transition-colors hover:text-cocoa-950 dark:text-cocoa-300 dark:hover:text-white"
-                  >
-                    Source on GitHub
-                  </a>
-                )}
-              </div>
-            </div>
-          </article>
-        )}
-
-        {secondaryProjects.length > 0 && (
-          <div
-            className={`mt-8 grid gap-6 ${
-              secondaryProjects.length === 3 ? 'md:grid-cols-2 lg:grid-cols-3' : 'md:grid-cols-2'
-            }`}
-          >
-            {secondaryProjects.map((project) => (
-              <article
-                key={project.id}
-                className="flex flex-col overflow-hidden rounded-xl border border-cream-200 bg-white transition-colors hover:border-cream-300 dark:border-cocoa-800 dark:bg-cocoa-900/80 dark:hover:border-cocoa-700"
-              >
-                <div className="border-b border-cream-200 dark:border-cocoa-800">
-                  {renderPreview(project)}
-                </div>
-
-                <div className="flex flex-1 flex-col p-6">
-                  <h3 className="font-display text-title text-ink">
-                    {project.title}
-                  </h3>
-                  <p className="mt-1.5 text-small text-ink-muted">
-                    {project.subtitle}
-                  </p>
-
-                  <p className="mt-4 flex-1 text-small text-ink-body">
-                    {project.summary}
-                  </p>
-
-                  <p className="mt-5 text-meta font-medium text-ink-body">
-                    {project.tech.join(', ')}
-                  </p>
-                  <div className="mt-1 flex items-center justify-between gap-2 text-meta text-ink-muted">
-                    <span>{project.category}</span>
-                    <span className="tabular-nums">
-                      {project.year}, {project.status}
-                    </span>
-                  </div>
-
-                  <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-cream-200 pt-4 text-small font-medium dark:border-cocoa-800">
-                    <button
-                      type="button"
-                      onClick={() => setActiveProject(project)}
-                      className="text-cocoa-950 underline decoration-cream-300 underline-offset-4 transition-colors hover:text-cocoa-600 hover:decoration-cocoa-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 dark:text-white dark:decoration-cocoa-700 dark:hover:text-cocoa-300 dark:focus-visible:ring-offset-cocoa-900"
-                    >
-                      Project Notes
-                    </button>
-                    {project.liveUrl && (
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-cocoa-700 transition-colors hover:text-cocoa-950 dark:text-cocoa-300 dark:hover:text-white"
-                      >
-                        Live Site
-                      </a>
+        ) : view === 'spec' ? (
+          <div key="spec" className="reveal mt-6 border border-line">
+            <table className="w-full border-collapse text-left">
+              <caption className="sr-only">Project spec sheet</caption>
+              <thead>
+                <tr className="border-b border-line-strong">
+                  {[
+                    ['Idx', 'hidden sm:table-cell'],
+                    ['Project', ''],
+                    ['Category', 'hidden md:table-cell'],
+                    ['Year', ''],
+                    ['Status', 'hidden md:table-cell'],
+                    ['Stack', 'hidden lg:table-cell'],
+                  ].map(([h, cls]) => (
+                    <th key={h} scope="col" className={`px-3 py-2.5 font-normal ${MONO} text-ink-muted ${cls}`}>
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {ordered.map((p) => {
+                  const open = openId === p.id;
+                  return (
+                    <Fragment key={p.id}>
+                    <tr onClick={() => toggle(p.id)} className={`cursor-pointer border-b border-line hover:bg-cream-100 dark:hover:bg-cocoa-800/60 ${open ? 'bg-cream-100 dark:bg-cocoa-800/60' : ''}`}>
+                      <td className={`hidden px-3 py-3 align-top ${MONO} text-ink-muted sm:table-cell`}>{idx(projects.indexOf(p))}</td>
+                      <td className="min-w-0 px-3 py-3 align-top">
+                        <h3 id={`title-${p.id}`} className="font-display text-item text-ink">
+                          <span className="inline-flex items-start gap-2">
+                            {trigger(p)}
+                            <ChevronDown aria-hidden="true" className={`mt-1 h-4 w-4 shrink-0 text-ink-muted transition-transform ${open ? 'rotate-180' : ''}`} />
+                          </span>
+                        </h3>
+                        <p className={`mt-1 ${MONO} break-words text-ink-muted md:hidden`}>{p.category} · {p.status}</p>
+                      </td>
+                      <td className={`hidden px-3 py-3 align-top ${MONO} text-ink-body md:table-cell`}>{p.category}</td>
+                      <td className={`px-3 py-3 align-top ${MONO} whitespace-nowrap text-ink-body`}>{p.year}</td>
+                      <td className={`hidden px-3 py-3 align-top ${MONO} text-ink-body md:table-cell`}>{p.status}</td>
+                      <td className="hidden px-3 py-3 align-top font-mono text-xs text-ink-body lg:table-cell">{p.tech.join(', ')}</td>
+                    </tr>
+                    {open && (
+                      <tr className="border-b border-line">
+                        <td colSpan={6} className="p-0">{panel(p)}</td>
+                      </tr>
                     )}
-                    {project.repoUrl && (
-                      <a
-                        href={project.repoUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-cocoa-600 transition-colors hover:text-cocoa-950 dark:text-cocoa-400 dark:hover:text-white"
-                      >
-                        GitHub
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </article>
-            ))}
+                    </Fragment>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
-        )}
-
-        {filteredProjects.length === 0 && (
-          <p className="mt-10 text-body text-ink-muted">
-            No projects listed in this category yet.
-          </p>
+        ) : (
+          <ol key="timeline" className="reveal mt-8 ml-2 border-l border-line-strong">
+            {ordered.map((p) => {
+              const open = openId === p.id;
+              return (
+                <li key={p.id} className="relative pb-8 pl-7 last:pb-0">
+                  <span
+                    aria-hidden="true"
+                    className={`absolute -left-[5px] top-2 h-[9px] w-[9px] border border-line-strong ${open ? 'bg-ink' : 'bg-cream-50 dark:bg-cocoa-950'}`}
+                  />
+                  <p className={`${MONO} text-ink-muted`}>
+                    {p.year} · {idx(projects.indexOf(p))} · {p.status}
+                  </p>
+                  <h3 id={`title-${p.id}`} className="mt-1 font-display text-title text-ink">
+                    <span className="inline-flex items-start gap-2">
+                      {trigger(p)}
+                      <ChevronDown aria-hidden="true" className={`mt-1.5 h-4 w-4 shrink-0 text-ink-muted transition-transform ${open ? 'rotate-180' : ''}`} />
+                    </span>
+                  </h3>
+                  <p className="mt-1 text-small text-ink-muted">{p.subtitle}</p>
+                  <p className="mt-2 max-w-[64ch] text-small text-ink-body">{p.summary}</p>
+                  <p className="mt-2 font-mono text-xs text-ink-body">{p.tech.join(', ')}</p>
+                  {open && <div className="mt-4 border border-line-strong">{panel(p)}</div>}
+                </li>
+              );
+            })}
+          </ol>
         )}
       </div>
-
-      {activeProject && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="project-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-cocoa-950/65 p-4 backdrop-blur-xs"
-          onClick={() => setActiveProject(null)}
-        >
-          <div
-            className="overscroll-contain max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-cream-200 bg-white dark:border-cocoa-800 dark:bg-cocoa-900"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="relative border-b border-cream-200 dark:border-cocoa-800 [&_[data-visual-header]]:pr-14">
-              {renderPreview(activeProject)}
-              <button
-                type="button"
-                onClick={() => setActiveProject(null)}
-                aria-label="Close project notes"
-                className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-md bg-white/95 text-cocoa-900 transition-colors hover:bg-cream-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 dark:bg-cocoa-950/90 dark:text-cream-100 dark:hover:bg-cocoa-800"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="p-6 sm:p-8">
-              <h3
-                id="project-modal-title"
-                className="font-display text-subsection text-ink"
-              >
-                {activeProject.title}
-              </h3>
-              <p className="mt-2 text-small font-medium text-ink-body">
-                {activeProject.subtitle}
-              </p>
-              <p className="mt-1 text-meta tabular-nums text-ink-muted">
-                {activeProject.role} — {activeProject.year}, {activeProject.status}
-              </p>
-
-              <p className="mt-5 text-body text-ink-body">
-                {activeProject.summary}
-              </p>
-
-              {activeProject.highlights.length > 0 && (
-                <div className="mt-6 border-t border-cream-200 pt-5 dark:border-cocoa-800">
-                  <h4 className="font-sans text-item text-ink">
-                    Key Highlights
-                  </h4>
-                  <ul className="mt-3 list-disc space-y-2 pl-5 text-body text-ink-body">
-                    {activeProject.highlights.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              <div className="mt-6 border-t border-cream-200 pt-5 dark:border-cocoa-800">
-                <h4 className="font-sans text-item text-ink">
-                  Built With
-                </h4>
-                <p className="mt-1.5 text-small text-ink-body">
-                  {activeProject.tech.join(', ')}
-                </p>
-              </div>
-
-              <div className="mt-7 flex flex-wrap items-center gap-4 border-t border-cream-200 pt-5 text-sm font-medium dark:border-cocoa-800">
-                {activeProject.liveUrl && (
-                  <a
-                    href={activeProject.liveUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="rounded-md bg-cocoa-700 px-4 py-2 text-white transition-colors hover:bg-cocoa-800 dark:bg-cocoa-400 dark:text-cocoa-950 dark:hover:bg-cocoa-300"
-                  >
-                    Open Live Site
-                  </a>
-                )}
-                {activeProject.repoUrl && (
-                  <a
-                    href={activeProject.repoUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="rounded-md border border-cream-300 px-4 py-2 text-cocoa-900 transition-colors hover:border-cocoa-600 dark:border-cocoa-700 dark:text-cream-100 dark:hover:border-cocoa-400"
-                  >
-                    View on GitHub
-                  </a>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   );
 }
