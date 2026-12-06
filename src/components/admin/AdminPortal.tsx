@@ -1,5 +1,5 @@
-import { type FormEvent, useCallback, useEffect, useState } from 'react';
-import { Moon, Sun } from 'lucide-react';
+import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { Moon, Sun, Check, CircleAlert, X } from 'lucide-react';
 import type { ProjectItem, SkillCategory, SkillItem } from '../../data/portfolio';
 import {
   changeAdminPassword,
@@ -150,12 +150,15 @@ export function AdminPortal({
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [saving, setSaving] = useState(false);
+  // The profile object as last saved; any edit creates a new object, which clears "Saved"
+  const [savedProfile, setSavedProfile] = useState<PortfolioProfileData | null>(null);
+  const profileSaved = profile !== null && profile === savedProfile;
+  const toastTimer = useRef<number | undefined>(undefined);
 
   function showToast(kind: 'ok' | 'err', text: string) {
+    window.clearTimeout(toastTimer.current);
     setToast({ kind, text });
-    window.setTimeout(() => {
-      setToast((current) => (current?.text === text ? null : current));
-    }, 3600);
+    toastTimer.current = window.setTimeout(() => setToast(null), 3600);
   }
 
   const loadAllCmsData = useCallback(async (currentMode: BackendMode): Promise<PortfolioSnapshot> => {
@@ -311,6 +314,7 @@ export function AdminPortal({
     event.preventDefault();
     if (!profile) return;
     setSaving(true);
+    setSavedProfile(null);
     try {
       let updatedSnapshot: PortfolioSnapshot;
       if (mode === 'php') {
@@ -325,7 +329,8 @@ export function AdminPortal({
       }
       onPortfolioChanged(updatedSnapshot);
       notifyPortfolioUpdated();
-      showToast('ok', 'Profile saved and synced to the public portfolio.');
+      setSavedProfile(updatedSnapshot.profile);
+      showToast('ok', 'Successfully changed. Your profile is saved.');
     } catch (err) {
       showToast('err', err instanceof Error ? err.message : 'Failed to save profile.');
     } finally {
@@ -740,18 +745,31 @@ export function AdminPortal({
       <main className="mx-auto max-w-[1440px] px-5 py-8 sm:px-10 sm:py-10 lg:px-14 lg:py-12">
         <div
           aria-live="polite"
-          className={toast ? 'mb-6' : 'sr-only'}
+          className="pointer-events-none fixed inset-x-4 bottom-4 z-[60] flex justify-end sm:inset-x-auto sm:bottom-6 sm:right-6"
         >
           {toast && (
             <div
               role={toast.kind === 'err' ? 'alert' : 'status'}
-              className={`rounded-md border px-4 py-3 text-sm font-medium ${
+              className={`toast-enter pointer-events-auto flex w-full items-center gap-3 rounded-lg border py-3 pl-4 pr-2 text-sm font-medium shadow-lg shadow-cocoa-950/20 sm:w-auto sm:max-w-sm ${
                 toast.kind === 'err'
-                  ? 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-950/50 dark:text-rose-200'
-                  : 'border-cream-300 bg-cream-50 text-cocoa-900 dark:border-cocoa-700 dark:bg-cocoa-900 dark:text-cream-100'
+                  ? 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-950 dark:text-rose-200'
+                  : 'border-cocoa-800 bg-cocoa-800 text-cream-50 dark:border-cocoa-600 dark:bg-cocoa-700'
               }`}
             >
-              {toast.text}
+              {toast.kind === 'err' ? (
+                <CircleAlert className="h-5 w-5 shrink-0" aria-hidden="true" />
+              ) : (
+                <Check className="h-5 w-5 shrink-0" aria-hidden="true" />
+              )}
+              <span className="flex-1">{toast.text}</span>
+              <button
+                type="button"
+                onClick={() => setToast(null)}
+                aria-label="Dismiss notification"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md opacity-75 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
             </div>
           )}
         </div>
@@ -928,9 +946,14 @@ export function AdminPortal({
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-md bg-cocoa-700 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-cocoa-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 disabled:opacity-60 dark:bg-cocoa-400 dark:text-cocoa-950 dark:hover:bg-cocoa-300 dark:focus-visible:ring-offset-cocoa-950"
+                className={`inline-flex min-w-36 items-center justify-center gap-2 rounded-md px-5 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 disabled:opacity-60 dark:focus-visible:ring-offset-cocoa-950 ${
+                  profileSaved
+                    ? 'bg-cocoa-900 text-white dark:bg-cocoa-700'
+                    : 'bg-cocoa-700 text-white hover:bg-cocoa-800 dark:bg-cocoa-400 dark:text-cocoa-950 dark:hover:bg-cocoa-300'
+                }`}
               >
-                {saving ? 'Saving…' : 'Save Profile'}
+                {profileSaved && <Check className="h-4 w-4" aria-hidden="true" />}
+                {saving ? 'Saving…' : profileSaved ? 'Saved' : 'Save Profile'}
               </button>
             </div>
 
