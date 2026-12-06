@@ -7,6 +7,7 @@ import { Footer } from './components/Footer';
 import { Hero } from './components/Hero';
 import { Navbar } from './components/Navbar';
 import { useGlobalShortcuts } from './hooks/useGlobalShortcuts';
+import { ResumeSection } from './components/ResumeSection';
 import { ProjectsSection } from './components/ProjectsSection';
 import { SkillsSection } from './components/SkillsSection';
 import {
@@ -149,6 +150,11 @@ export function App() {
         <AboutSection profile={portfolio.profile} />
         <SkillsSection categories={skillCategories} />
         <ExperienceSection />
+        <ResumeSection
+          profile={portfolio.profile}
+          projects={portfolio.projects}
+          skillCategories={skillCategories}
+        />
         <ContactSection profile={portfolio.profile} backendMode={backendMode} />
       </main>
 
