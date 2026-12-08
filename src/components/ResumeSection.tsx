@@ -51,7 +51,7 @@ function rank<T>(items: T[], lens: Lens, scorer: (item: T) => number): { item: T
 
 const FOCUS =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
-const MONO = 'font-mono text-[11px] uppercase tracking-wide tabular-nums';
+const MONO = 'font-mono text-xs uppercase tracking-wide tabular-nums';
 
 function Marker({ match }: { match: boolean }) {
   return (
@@ -110,7 +110,7 @@ export function ResumeSection({ profile, projects, skillCategories }: ResumeSect
       .filter((r) => r.match).length;
 
   const resumeHref = resolveAssetUrl(profile.resumeFile);
-  const btn = `inline-flex h-10 items-center gap-2 border border-line-strong px-4 text-small font-medium transition-colors ${FOCUS}`;
+  const btn = `inline-flex min-h-11 items-center md:min-h-9 gap-2 border border-line-strong px-4 text-small font-medium transition-colors ${FOCUS}`;
 
   return (
     <section
@@ -118,13 +118,13 @@ export function ResumeSection({ profile, projects, skillCategories }: ResumeSect
       aria-labelledby="resume-title"
       className="resume-section border-b border-cream-200 bg-cream-50 py-20 sm:py-28 dark:border-cocoa-800 dark:bg-cocoa-900/35"
     >
-      <div className="mx-auto max-w-[1100px] px-6 sm:px-10">
+      <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
         {/* Toolbar (screen only) */}
         <div className="print:hidden">
           <h2 id="resume-title" className="font-display text-section text-ink">
             Resume
           </h2>
-          <div className="mt-6 flex flex-col gap-5 border border-line-strong bg-white p-4 sm:p-5 lg:flex-row lg:items-end lg:justify-between dark:bg-cocoa-950">
+          <div className="mt-6 flex max-w-[1100px] flex-col gap-5 border border-line-strong bg-white p-4 sm:p-5 lg:flex-row lg:items-end lg:justify-between dark:bg-cocoa-950">
             <div className="min-w-0">
               <p className={`mb-2 ${MONO} text-ink-muted`} id="lens-label">Role lens</p>
               <div role="group" aria-labelledby="lens-label" className="flex flex-wrap">
@@ -134,7 +134,7 @@ export function ResumeSection({ profile, projects, skillCategories }: ResumeSect
                     type="button"
                     aria-pressed={lens === l.id}
                     onClick={() => setLens(l.id)}
-                    className={`-ml-px border border-line-strong px-3 py-1.5 text-small first:ml-0 ${FOCUS} ${
+                    className={`-ml-px min-h-11 border border-line-strong px-3 py-1.5 text-small first:ml-0 md:min-h-9 ${FOCUS} ${
                       lens === l.id
                         ? 'bg-ink font-semibold text-cream-50 dark:text-cocoa-950'
                         : 'text-ink-body hover:bg-cream-100 dark:hover:bg-cocoa-800'
@@ -159,11 +159,11 @@ export function ResumeSection({ profile, projects, skillCategories }: ResumeSect
                 value={density}
                 onChange={(e) => setDensity(Number(e.target.value))}
                 aria-valuetext={DENSITY[density]}
-                className={`h-6 w-full cursor-pointer accent-[var(--ink)] ${FOCUS}`}
+                className={`h-11 w-full cursor-pointer accent-[var(--ink)] md:h-9 ${FOCUS}`}
               />
               <div className={`mt-1 flex justify-between ${MONO} text-ink-body`} aria-hidden="true">
                 {DENSITY.map((d, i) => (
-                  <span key={d} className={i === density ? 'font-semibold text-ink underline underline-offset-4' : ''}>
+                  <span key={d} className={`inline-flex min-h-11 items-center md:min-h-9 ${i === density ? 'font-semibold text-ink underline underline-offset-4' : ''}`}>
                     {d}
                   </span>
                 ))}
@@ -196,7 +196,7 @@ export function ResumeSection({ profile, projects, skillCategories }: ResumeSect
         {/* Resume sheet */}
         <div
           key={lens}
-          className="resume-sheet reveal mt-6 border border-line-strong bg-white p-6 sm:p-10 dark:bg-cocoa-950"
+          className="resume-sheet reveal mt-6 max-w-[1100px] border border-line-strong bg-white p-6 sm:p-10 dark:bg-cocoa-950"
         >
           <header className="resume-head border-b border-line-strong pb-5">
             <h2 className="font-display text-subsection text-ink print:text-[20pt]">{profile.fullName}</h2>

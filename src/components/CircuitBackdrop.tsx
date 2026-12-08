@@ -27,6 +27,9 @@ interface Geo {
   tr: number;
   tt: number;
   tb: number;
+  pt: number; // top / left of the portrait photo (NaN when absent)
+  pl: number;
+  pr: number;
 }
 
 const GRID = 32;
@@ -68,12 +71,24 @@ function buildTraces(g: Geo): Trace[] {
   const q1 = half(g.tl + (g.tr - g.tl) * 0.2);
   const q3 = half(g.tl + (g.tr - g.tl) * 0.8);
   const xl = half(Math.max(6, g.tl - 12));
-  const xr = half(Math.min(g.tr + 28, w - 8));
 
   // Feeders converge under the name and meet at its centre
   out.push(makeTrace([[0, lanes[0]], [xl, lanes[0]], [xl, busY], [q1, busY], [cx, busY]], 0.1, { 4: 'OUT' }));
-  const laneR = lanes[1] ?? lanes[0];
-  out.push(makeTrace([[w, laneR], [xr, laneR], [xr, busY], [q3, busY], [cx, busY]], 0.22));
+  // Right feeder. Two-column: a rail 16-24px above the portrait, dropping in the gutter beside the name.
+  // Stacked (photo below the text): terminate on a node at the right hero rail instead.
+  const twoCol = isFinite(g.pl) && g.pl > g.tr + 24 && g.pt < g.tb;
+  if (twoCol) {
+    let rail = Math.floor((g.pt - 16 + 0.5) / GRID) * GRID - 0.5;
+    if (g.pt - rail > 24) rail = half(g.pt - 20);
+    rail = Math.max(76.5, rail);
+    const xg = half(clamp((g.tr + g.pl) / 2, g.tr + 12, g.pl - 16));
+    const xe = half(Math.min(g.pr, w - 10));
+    out.push(makeTrace([[xe, rail], [xg, rail], [xg, busY], [q3, busY], [cx, busY]], 0.22, {}, false));
+  } else {
+    const xs = half(clamp(g.tr + 12, 0, w - 10));
+    const laneR = lanes[1] ?? lanes[0];
+    out.push(makeTrace([[xs, laneR], [xs, busY], [q3, busY], [cx, busY]], 0.22, {}, false));
+  }
 
   // Bottom band: free space below the content
   if (h > 420) {
@@ -165,7 +180,11 @@ function measureGeo(host: HTMLElement): Geo | null {
       ty = 0;
     }
   }
+  const img = host.querySelector('[data-circuit-photo]')?.getBoundingClientRect();
   return {
+    pt: img ? img.top - hostRect.top - ty : NaN,
+    pl: img ? img.left - hostRect.left : NaN,
+    pr: img ? img.right - hostRect.left : NaN,
     w: hostRect.width,
     h: hostRect.height,
     tl: l - hostRect.left,
@@ -229,7 +248,7 @@ export function CircuitBackdrop() {
           ptr.on && finePointer && !reduce ? clamp(1 - distToTrace(tr, ptr.x, ptr.y) / 150, 0, 1) : 0;
         tr.glow += (target - tr.glow) * ease;
 
-        ctx.globalAlpha = 0.5 + 0.2 * tr.glow;
+        ctx.globalAlpha = 0.6 + 0.2 * tr.glow;
         ctx.strokeStyle = colors.line;
         strokeRange(ctx, tr, 0, drawn);
         if (tr.glow > 0.02) {
@@ -294,7 +313,7 @@ export function CircuitBackdrop() {
       const g = measureGeo(host);
       if (!g) return;
       const changed =
-        !geo || ['w', 'h', 'tl', 'tr', 'tt', 'tb'].some((k) => Math.abs(g[k as keyof Geo] - geo![k as keyof Geo]) > 0.5);
+        !geo || ['w', 'h', 'tl', 'tr', 'tt', 'tb', 'pt', 'pl', 'pr'].some((k) => { const a = g[k as keyof Geo]; const b = geo![k as keyof Geo]; return isFinite(a) !== isFinite(b) || Math.abs(a - b) > 0.5; });
       if (!changed) return;
       geo = g;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -323,6 +342,9 @@ export function CircuitBackdrop() {
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(host);
+    const photo = host.querySelector('[data-circuit-photo]');
+    if (photo) ro.observe(photo);
+    window.addEventListener('resize', measure);
     document.fonts?.ready.then(measure);
     host.addEventListener('animationend', measure);
 
@@ -349,6 +371,7 @@ export function CircuitBackdrop() {
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      window.removeEventListener('resize', measure);
       io.disconnect();
       mo.disconnect();
       host.removeEventListener('animationend', measure);

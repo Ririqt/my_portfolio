@@ -80,11 +80,11 @@ export function ProjectVisual({ type, tall = false }: ProjectVisualProps) {
           <div className="col-span-8 flex flex-col justify-between gap-3">
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-md border border-cream-200 bg-white p-3 dark:border-cocoa-800 dark:bg-cocoa-950">
-                <div className="text-[11px] text-cocoa-500 dark:text-cocoa-400">Skills</div>
+                <div className="text-xs text-cocoa-500 dark:text-cocoa-400">Skills</div>
                 <div className="mt-1 font-display text-lg font-semibold tabular-nums">16</div>
               </div>
               <div className="rounded-md border border-cream-200 bg-white p-3 dark:border-cocoa-800 dark:bg-cocoa-950">
-                <div className="text-[11px] text-cocoa-500 dark:text-cocoa-400">Projects</div>
+                <div className="text-xs text-cocoa-500 dark:text-cocoa-400">Projects</div>
                 <div className="mt-1 font-display text-lg font-semibold tabular-nums">4</div>
               </div>
             </div>
@@ -120,7 +120,7 @@ export function ProjectVisual({ type, tall = false }: ProjectVisualProps) {
             { day: 'Fri', temp: '28°' },
           ].map((slot) => (
             <div key={slot.day} className="rounded-md bg-cocoa-900/60 py-2.5">
-              <div className="text-[11px] text-cocoa-300">{slot.day}</div>
+              <div className="text-xs text-cocoa-300">{slot.day}</div>
               <div className="mt-1 text-sm font-semibold">{slot.temp}</div>
             </div>
           ))}
@@ -136,7 +136,7 @@ export function ProjectVisual({ type, tall = false }: ProjectVisualProps) {
     >
       <div className="w-52 rounded-lg border border-cream-300 bg-white p-3.5 dark:border-cocoa-700 dark:bg-cocoa-950">
         <div className="mb-3 border-b border-cream-200 pb-2 text-right tabular-nums dark:border-cocoa-800">
-          <div className="text-[11px] text-cocoa-500 dark:text-cocoa-400">1024 + 512</div>
+          <div className="text-xs text-cocoa-500 dark:text-cocoa-400">1024 + 512</div>
           <div className="font-display text-xl font-semibold">1,536</div>
         </div>
         <div className="grid grid-cols-4 gap-1.5 text-center text-xs font-medium tabular-nums">
