@@ -168,6 +168,7 @@ export function Hero({ profile }: HeroProps) {
           <div className="lg:col-span-5">
             <figure className="mx-auto max-w-sm lg:max-w-none">
               <a
+                data-circuit-photo
                 href="https://www.facebook.com/ririism3/"
                 target="_blank"
                 rel="noreferrer"

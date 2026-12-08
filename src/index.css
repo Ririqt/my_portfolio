@@ -221,23 +221,21 @@
 
 .hero-enter,
 .toast-enter {
-  animation: hero-settle 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: hero-settle 200ms var(--ease-snap) both;
 }
 
 /* The name resolves as the circuit's feeders meet beneath it; real HTML text, crisp at rest */
 @keyframes circuit-resolve {
   from {
     opacity: 0;
-    filter: blur(3px);
   }
   to {
     opacity: 1;
-    filter: none;
   }
 }
 
 .hero-name {
-  animation: circuit-resolve 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.9s both;
+  animation: circuit-resolve 200ms var(--ease-snap) 80ms both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -273,8 +271,8 @@
 
 /* ---------- Print: one black-on-white resume page ---------- */
 @page {
-  size: A4;
-  margin: 10mm;
+  size: letter;
+  margin: 0.4in;
 }
 @media print {
   html, body, .paper-grid {
@@ -305,26 +303,29 @@
     box-shadow: none !important;
     animation: none !important;
     transition: none !important;
-    font-size: 8pt !important;
-    line-height: 1.25 !important;
+    line-height: 1.15 !important;
     letter-spacing: 0 !important;
     text-decoration: none !important;
   }
-  #resume .resume-sheet h2 { font-size: 18pt !important; line-height: 1.1 !important; }
-  #resume .resume-sheet h3, #resume .resume-sheet h4 { font-size: 9.5pt !important; }
-  #resume .resume-body { margin-top: 6pt !important; }
-  #resume .resume-body > * + * { margin-top: 7pt !important; }
+  #resume .resume-sheet :is(p, li, span, div, a) { font-size: 7.5pt; }
+  #resume .resume-sheet .font-mono { font-size: 6.5pt; }
+  #resume .resume-sheet p.text-meta { font-size: 7pt; }
+  #resume .resume-sheet h2 { font-size: 18pt; line-height: 1.1 !important; }
+  #resume .resume-sheet h3 { font-size: 9pt; }
+  #resume .resume-sheet h4 { font-size: 8pt; }
+  #resume .resume-sheet .resume-head { padding-bottom: 4pt !important; }
+  #resume .resume-body { margin-top: 5pt !important; }
+  #resume .resume-body > * + * { margin-top: 4pt !important; }
   #resume .resume-sheet .resume-h { margin-bottom: 3pt !important; padding-bottom: 1pt !important; }
   #resume .resume-sheet ul, #resume .resume-sheet li, #resume .resume-sheet p { margin-top: 0 !important; margin-bottom: 0 !important; }
-  #resume .resume-sheet li + li { margin-top: 1pt !important; }
+  #resume .resume-sheet li + li { margin-top: 0.5pt !important; }
   #resume .resume-projects, #resume .resume-skills, #resume .resume-certs, #resume .resume-split {
     display: grid !important;
-    gap: 5pt 14pt !important;
+    gap: 3pt 12pt !important;
   }
   #resume .resume-projects { grid-template-columns: 1fr 1fr; }
   #resume .resume-skills, #resume .resume-certs { grid-template-columns: repeat(3, 1fr); }
   #resume .resume-split { grid-template-columns: 1fr 1fr; }
   #resume .resume-projects > *, #resume .resume-block > div > article { margin: 0 !important; }
   #resume .resume-entry { break-inside: avoid; page-break-inside: avoid; }
-  #resume .resume-block { break-inside: avoid; }
 }
