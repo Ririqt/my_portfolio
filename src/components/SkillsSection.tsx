@@ -31,7 +31,7 @@ export function SkillsSection({ categories }: SkillsSectionProps) {
           <div
             role="tablist"
             aria-label="Skill categories"
-            className="flex shrink-0 flex-nowrap items-center justify-between gap-1.5 overflow-x-auto sm:justify-start sm:gap-3"
+            className="grid shrink-0 grid-cols-3 items-stretch gap-1 sm:flex sm:flex-nowrap sm:items-center sm:justify-start sm:gap-3"
           >
             {categories.map((category) => {
               const isSelected = category.id === activeCategory.id;
@@ -42,7 +42,7 @@ export function SkillsSection({ categories }: SkillsSectionProps) {
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => setActiveId(category.id)}
-                  className={`relative min-h-9 shrink-0 whitespace-nowrap px-2 py-1.5 text-xs tracking-[-0.02em] transition-[background-color,color] duration-150 ease-out before:absolute before:inset-x-0 before:bottom-0 before:h-px before:origin-left before:scale-x-0 before:bg-cocoa-700 before:transition-transform before:duration-150 before:ease-out hover:before:scale-x-100 dark:before:bg-cocoa-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 sm:text-small sm:tracking-normal dark:focus-visible:ring-offset-cocoa-950 ${
+                  className={`relative min-h-11 px-1 py-1.5 text-center text-xs leading-tight tracking-[-0.01em] sm:min-h-9 sm:shrink-0 sm:whitespace-nowrap sm:px-2 transition-[background-color,color] duration-150 ease-out before:absolute before:inset-x-0 before:bottom-0 before:h-px before:origin-left before:scale-x-0 before:bg-cocoa-700 before:transition-transform before:duration-150 before:ease-out hover:before:scale-x-100 dark:before:bg-cocoa-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 sm:text-small sm:tracking-normal dark:focus-visible:ring-offset-cocoa-950 ${
                     isSelected
                       ? 'font-semibold text-cocoa-950 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-cocoa-700 dark:text-white dark:after:bg-cocoa-300'
                       : 'text-ink-muted hover:bg-cocoa-100 hover:text-cocoa-950 dark:hover:bg-cocoa-800 dark:hover:text-white'

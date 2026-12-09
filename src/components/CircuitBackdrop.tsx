@@ -73,22 +73,25 @@ function buildTraces(g: Geo): Trace[] {
   const q3 = half(g.tl + (g.tr - g.tl) * 0.8);
   const xl = half(Math.max(6, g.tl - 12));
 
-  // Feeders converge under the name and meet at its centre
-  out.push(makeTrace([[0, lanes[0]], [xl, lanes[0]], [xl, busY], [q1, busY], [cx, busY]], 0.05, { 2: 'OUT' }));
-  // Right feeder. Two-column: a rail 16-24px above the portrait, dropping in the gutter beside the name.
-  // Stacked (photo below the text): terminate on a node at the right hero rail instead.
-  const twoCol = isFinite(g.pl) && g.pl > g.tr + 24 && g.pt < g.tb;
-  if (twoCol) {
-    let rail = Math.floor((g.pt - 16 + 0.5) / GRID) * GRID - 0.5;
-    if (g.pt - rail > 24) rail = half(g.pt - 20);
-    rail = Math.max(76.5, rail);
-    const xg = half(clamp((g.tr + g.pl) / 2, g.tr + 12, g.pl - 16));
-    const xe = half(Math.min(g.pr, w - 10));
-    out.push(makeTrace([[xe, rail], [xg, rail], [xg, busY], [q3, busY], [cx, busY]], 0.1, {}, false));
-  } else {
-    const xs = half(clamp(g.tr + 12, 0, w - 10));
-    const laneR = lanes[1] ?? lanes[0];
-    out.push(makeTrace([[xs, laneR], [xs, busY], [q3, busY], [cx, busY]], 0.1, {}, false));
+  // Feeders converge under the name and meet at its centre.
+  // Below 640px the name fills the width, so the feeders are skipped to keep it clear.
+  if (w >= 640) {
+    out.push(makeTrace([[0, lanes[0]], [xl, lanes[0]], [xl, busY], [q1, busY], [cx, busY]], 0.05, { 2: 'OUT' }));
+    // Right feeder. Two-column: a rail 16-24px above the portrait, dropping in the gutter beside the name.
+    // Stacked (photo below the text): terminate on a node at the right hero rail instead.
+    const twoCol = isFinite(g.pl) && g.pl > g.tr + 24 && g.pt < g.tb;
+    if (twoCol) {
+      let rail = Math.floor((g.pt - 16 + 0.5) / GRID) * GRID - 0.5;
+      if (g.pt - rail > 24) rail = half(g.pt - 20);
+      rail = Math.max(76.5, rail);
+      const xg = half(clamp((g.tr + g.pl) / 2, g.tr + 12, g.pl - 16));
+      const xe = half(Math.min(g.pr, w - 10));
+      out.push(makeTrace([[xe, rail], [xg, rail], [xg, busY], [q3, busY], [cx, busY]], 0.1, {}, false));
+    } else {
+      const xs = half(clamp(g.tr + 12, 0, w - 10));
+      const laneR = lanes[1] ?? lanes[0];
+      out.push(makeTrace([[xs, laneR], [xs, busY], [q3, busY], [cx, busY]], 0.1, {}, false));
+    }
   }
 
   // Bottom band: free space below the content
@@ -305,10 +308,8 @@ export function CircuitBackdrop() {
           if (n.label) {
             ctx.font = `10px ${colors.mono}`;
             ctx.fillStyle = colors.muted;
-            // OUT sits below the bus, in the clear gap between name and role
-            const below = n.label === 'OUT';
-            ctx.textBaseline = below ? 'top' : 'bottom';
-            ctx.fillText(n.label, n.x + 7, below ? n.y + 6 : n.y - 5);
+            ctx.textBaseline = 'bottom';
+            ctx.fillText(n.label, n.x + 7, n.y - 5);
           }
         }
       }

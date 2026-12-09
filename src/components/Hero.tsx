@@ -22,7 +22,7 @@ export function Hero({ profile }: HeroProps) {
               {profile.fullName}
             </h1>
 
-            <p className="mt-12 text-title font-medium text-balance text-ink">{profile.role}</p>
+            <p className="mt-14 text-title font-medium text-balance text-ink">{profile.role}</p>
 
             <p className="mt-4 max-w-[56ch] text-lead text-ink-body max-sm:text-wrap">
               {profile.headlineSummary}
@@ -64,6 +64,9 @@ export function Hero({ profile }: HeroProps) {
                 <dd className="text-meta text-ink-body">
                   {profile.university}
                 </dd>
+                <dd className="text-meta tabular-nums text-ink-muted">
+                  {profile.graduation}
+                </dd>
               </div>
 
               <div>
@@ -73,9 +76,7 @@ export function Hero({ profile }: HeroProps) {
                 <dd className="mt-1 text-small font-semibold text-ink">
                   {profile.location}
                 </dd>
-                <dd className="text-meta tabular-nums text-ink-body">
-                  {profile.graduation}
-                </dd>
+
               </div>
 
               <div>

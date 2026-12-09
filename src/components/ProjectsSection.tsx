@@ -197,7 +197,7 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
   const chip = (active: boolean) =>
     `min-h-11 border px-3 py-1.5 text-small transition-[background-color,border-color,box-shadow,color] duration-150 ease-out md:min-h-9 ${FOCUS} ${
       active
-        ? 'border-ink bg-ink font-semibold text-cream-50 hover:bg-cocoa-700 dark:hover:bg-cocoa-200 dark:text-cocoa-950'
+        ? 'border-ink bg-ink font-semibold text-cream-50 hover:border-cocoa-500 hover:bg-cocoa-600 hover:shadow-[inset_0_-2px_0_var(--color-cocoa-300)] dark:text-cocoa-950 dark:hover:border-cocoa-400 dark:hover:bg-cocoa-300 dark:hover:shadow-[inset_0_-2px_0_var(--color-cocoa-600)]'
         : 'border-line-strong text-ink-body hover:border-ink hover:bg-cocoa-100 hover:shadow-[inset_0_-2px_0_var(--color-cocoa-500)] dark:hover:border-cocoa-300 dark:hover:bg-cocoa-800'
     }`;
 
@@ -339,10 +339,10 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
                       </div>
                       <h3
                         id={`title-${p.id}`}
-                        className="mt-3 font-display text-title text-ink after:absolute after:inset-0 after:content-['']"
+                        className="mt-3 font-display text-title text-ink"
                       >
                         <span className="inline-flex items-start gap-2">
-                          {trigger(p)}
+                          {trigger(p, "after:absolute after:inset-0 after:content-['']")}
                           <ChevronDown
                             aria-hidden="true"
                             className={`mt-1.5 h-4 w-4 shrink-0 text-ink-muted transition-transform ${open ? 'rotate-180' : ''}`}

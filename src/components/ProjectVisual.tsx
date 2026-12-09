@@ -131,19 +131,19 @@ export function ProjectVisual({ type, tall = false }: ProjectVisualProps) {
 
   return (
     <div
-      className={`flex ${heightClass} w-full items-center justify-center bg-cream-100 p-6 text-cocoa-950 dark:bg-cocoa-900 dark:text-cream-50`}
+      className={`flex ${heightClass} w-full items-center justify-center bg-cream-100 p-4 text-cocoa-950 dark:bg-cocoa-900 dark:text-cream-50`}
       aria-hidden="true"
     >
-      <div className="w-52 rounded-lg border border-cream-300 bg-white p-3.5 dark:border-cocoa-700 dark:bg-cocoa-950">
-        <div className="mb-3 border-b border-cream-200 pb-2 text-right tabular-nums dark:border-cocoa-800">
-          <div className="text-xs text-cocoa-500 dark:text-cocoa-400">1024 + 512</div>
-          <div className="font-display text-xl font-semibold">1,536</div>
+      <div className="w-52 border border-cream-300 bg-white p-2.5 dark:border-cocoa-700 dark:bg-cocoa-950">
+        <div className="mb-2 flex items-baseline justify-between border-b border-cream-200 pb-1.5 tabular-nums dark:border-cocoa-800">
+          <div className="text-[10px] text-cocoa-500 dark:text-cocoa-400">1024 + 512</div>
+          <div className="font-display text-base font-semibold">1,536</div>
         </div>
-        <div className="grid grid-cols-4 gap-1.5 text-center text-xs font-medium tabular-nums">
-          {['C', '±', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '='].map((key) => (
+        <div className="grid grid-cols-4 gap-1 text-center text-[10px] font-medium tabular-nums">
+          {['C', '±', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '−', '1', '2', '3', '+', '0', '.', '='].map((key) => (
             <div
               key={key}
-              className={`flex h-7 items-center justify-center rounded-sm ${
+              className={`flex h-[18px] items-center justify-center rounded-[2px] ${key === '0' ? 'col-span-2' : ''} ${
                 key === '='
                   ? 'bg-cocoa-700 text-white dark:bg-cocoa-400 dark:text-cocoa-950'
                   : 'bg-cream-100 text-cocoa-800 dark:bg-cocoa-800 dark:text-cream-100'
