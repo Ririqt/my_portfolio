@@ -22,16 +22,16 @@ export function Hero({ profile }: HeroProps) {
               {profile.fullName}
             </h1>
 
-            <p className="mt-9 text-title font-medium text-balance text-ink">{profile.role}</p>
+            <p className="mt-14 text-title font-medium text-balance text-ink">{profile.role}</p>
 
             <p className="mt-4 max-w-[56ch] text-lead text-ink-body max-sm:text-wrap">
               {profile.headlineSummary}
             </p>
 
-            <div className="mt-9 flex flex-wrap items-center gap-4">
+            <div className="mt-9 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-center sm:gap-4">
               <a
                 href="#projects"
-                className="inline-flex items-center justify-center rounded-md bg-cocoa-700 px-6 py-3 text-base font-medium text-white transition-colors hover:bg-cocoa-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 dark:bg-cocoa-400 dark:text-cocoa-950 dark:hover:bg-cocoa-300 dark:focus-visible:ring-offset-cocoa-950"
+                className="inline-flex w-full items-center justify-center rounded-sm bg-cocoa-700 px-6 py-3 text-base font-medium text-white transition-colors hover:bg-cocoa-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 sm:w-auto dark:bg-cocoa-400 dark:text-cocoa-950 dark:hover:bg-cocoa-300 dark:focus-visible:ring-offset-cocoa-950"
               >
                 View Selected Work
               </a>
@@ -39,7 +39,7 @@ export function Hero({ profile }: HeroProps) {
               <a
                 href={resumeHref}
                 download="Mharc_Reinald_Rigos_Resume.pdf"
-                className="inline-flex items-center justify-center rounded-md border border-cream-300 bg-white px-6 py-3 text-base font-medium text-cocoa-900 transition-colors hover:border-cocoa-600 hover:bg-cream-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 dark:border-cocoa-700 dark:bg-transparent dark:text-cream-100 dark:hover:border-cocoa-400 dark:hover:bg-cocoa-900 dark:focus-visible:ring-offset-cocoa-950"
+                className="inline-flex w-full items-center justify-center rounded-sm border border-cream-300 bg-white px-6 py-3 text-base font-medium text-cocoa-900 transition-colors hover:border-cocoa-600 hover:bg-cream-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 sm:w-auto dark:border-cocoa-700 dark:bg-transparent dark:text-cream-100 dark:hover:border-cocoa-400 dark:hover:bg-cocoa-900 dark:focus-visible:ring-offset-cocoa-950"
               >
                 Download Resume
               </a>
@@ -48,7 +48,7 @@ export function Hero({ profile }: HeroProps) {
             <p className="mt-6 flex items-center gap-2.5 text-small font-medium text-ink">
               <span
                 aria-hidden="true"
-                className="h-2 w-2 shrink-0 rounded-full bg-cocoa-500 dark:bg-cocoa-300"
+                className="h-2 w-2 shrink-0 rounded-none bg-cocoa-500 dark:bg-cocoa-300"
               />
               {profile.status}
             </p>
@@ -64,6 +64,9 @@ export function Hero({ profile }: HeroProps) {
                 <dd className="text-meta text-ink-body">
                   {profile.university}
                 </dd>
+                <dd className="text-meta tabular-nums text-ink-muted">
+                  {profile.graduation}
+                </dd>
               </div>
 
               <div>
@@ -73,9 +76,7 @@ export function Hero({ profile }: HeroProps) {
                 <dd className="mt-1 text-small font-semibold text-ink">
                   {profile.location}
                 </dd>
-                <dd className="text-meta tabular-nums text-ink-body">
-                  {profile.graduation}
-                </dd>
+
               </div>
 
               <div>
@@ -89,7 +90,7 @@ export function Hero({ profile }: HeroProps) {
                       target="_blank"
                       rel="noreferrer"
                       aria-label="GitHub"
-                      className="group relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-cream-200 bg-cream-50 text-cocoa-700 transition-colors hover:border-cocoa-700 hover:bg-cocoa-700 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 dark:border-cocoa-800 dark:bg-cocoa-900 dark:text-cocoa-200 dark:hover:border-cocoa-400 dark:hover:bg-cocoa-400 dark:hover:text-cocoa-950 dark:focus-visible:ring-offset-cocoa-950"
+                      className="group relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-cream-300 bg-cream-50 text-cocoa-700 transition-colors hover:border-cocoa-700 hover:bg-cocoa-700 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 dark:border-cocoa-800 dark:bg-cocoa-900 dark:text-cocoa-200 dark:hover:border-cocoa-400 dark:hover:bg-cocoa-400 dark:hover:text-cocoa-950 dark:focus-visible:ring-offset-cocoa-950"
                     >
                       <svg
                         viewBox="0 0 24 24"
@@ -102,7 +103,7 @@ export function Hero({ profile }: HeroProps) {
                       </svg>
                       <span
                         aria-hidden="true"
-                        className="pointer-events-none absolute top-full left-1/2 z-20 mt-2 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-md bg-cocoa-900 px-2.5 py-1 text-xs font-medium text-cream-50 opacity-0 transition-[opacity,transform] duration-150 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:transition-none dark:bg-cream-50 dark:text-cocoa-950"
+                        className="pointer-events-none absolute top-full left-1/2 z-20 mt-2 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-sm bg-cocoa-900 px-2.5 py-1 text-xs font-medium text-cream-50 opacity-0 transition-[opacity,transform] duration-150 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:transition-none dark:bg-cream-50 dark:text-cocoa-950"
                       >
                         <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 bg-cocoa-900 dark:bg-cream-50" />
                         <span className="relative">GitHub</span>
@@ -115,7 +116,7 @@ export function Hero({ profile }: HeroProps) {
                       target="_blank"
                       rel="noreferrer"
                       aria-label="LinkedIn"
-                      className="group relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-cream-200 bg-cream-50 text-cocoa-700 transition-colors hover:border-cocoa-700 hover:bg-cocoa-700 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 dark:border-cocoa-800 dark:bg-cocoa-900 dark:text-cocoa-200 dark:hover:border-cocoa-400 dark:hover:bg-cocoa-400 dark:hover:text-cocoa-950 dark:focus-visible:ring-offset-cocoa-950"
+                      className="group relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-cream-300 bg-cream-50 text-cocoa-700 transition-colors hover:border-cocoa-700 hover:bg-cocoa-700 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 dark:border-cocoa-800 dark:bg-cocoa-900 dark:text-cocoa-200 dark:hover:border-cocoa-400 dark:hover:bg-cocoa-400 dark:hover:text-cocoa-950 dark:focus-visible:ring-offset-cocoa-950"
                     >
                       <svg
                         viewBox="0 0 24 24"
@@ -130,7 +131,7 @@ export function Hero({ profile }: HeroProps) {
                       </svg>
                       <span
                         aria-hidden="true"
-                        className="pointer-events-none absolute top-full left-1/2 z-20 mt-2 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-md bg-cocoa-900 px-2.5 py-1 text-xs font-medium text-cream-50 opacity-0 transition-[opacity,transform] duration-150 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:transition-none dark:bg-cream-50 dark:text-cocoa-950"
+                        className="pointer-events-none absolute top-full left-1/2 z-20 mt-2 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-sm bg-cocoa-900 px-2.5 py-1 text-xs font-medium text-cream-50 opacity-0 transition-[opacity,transform] duration-150 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:transition-none dark:bg-cream-50 dark:text-cocoa-950"
                       >
                         <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 bg-cocoa-900 dark:bg-cream-50" />
                         <span className="relative">LinkedIn</span>
@@ -140,7 +141,7 @@ export function Hero({ profile }: HeroProps) {
                   <a
                     href={`mailto:${profile.email}`}
                     aria-label="Email"
-                    className="group relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-cream-200 bg-cream-50 text-cocoa-700 transition-colors hover:border-cocoa-700 hover:bg-cocoa-700 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 dark:border-cocoa-800 dark:bg-cocoa-900 dark:text-cocoa-200 dark:hover:border-cocoa-400 dark:hover:bg-cocoa-400 dark:hover:text-cocoa-950 dark:focus-visible:ring-offset-cocoa-950"
+                    className="group relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-cream-300 bg-cream-50 text-cocoa-700 transition-colors hover:border-cocoa-700 hover:bg-cocoa-700 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 dark:border-cocoa-800 dark:bg-cocoa-900 dark:text-cocoa-200 dark:hover:border-cocoa-400 dark:hover:bg-cocoa-400 dark:hover:text-cocoa-950 dark:focus-visible:ring-offset-cocoa-950"
                   >
                     <svg
                       viewBox="0 0 24 24"
@@ -154,7 +155,7 @@ export function Hero({ profile }: HeroProps) {
                     </svg>
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute top-full left-1/2 z-20 mt-2 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-md bg-cocoa-900 px-2.5 py-1 text-xs font-medium text-cream-50 opacity-0 transition-[opacity,transform] duration-150 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:transition-none dark:bg-cream-50 dark:text-cocoa-950"
+                      className="pointer-events-none absolute top-full left-1/2 z-20 mt-2 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-sm bg-cocoa-900 px-2.5 py-1 text-xs font-medium text-cream-50 opacity-0 transition-[opacity,transform] duration-150 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:transition-none dark:bg-cream-50 dark:text-cocoa-950"
                     >
                       <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 bg-cocoa-900 dark:bg-cream-50" />
                       <span className="relative">Email</span>
@@ -168,11 +169,12 @@ export function Hero({ profile }: HeroProps) {
           <div className="lg:col-span-5">
             <figure className="mx-auto max-w-sm lg:max-w-none">
               <a
+                data-circuit-photo
                 href="https://www.facebook.com/ririism3/"
                 target="_blank"
                 rel="noreferrer"
                 aria-label={`${profile.fullName} Facebook profile`}
-                className="group block overflow-hidden rounded-xl border border-cream-200 bg-cream-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-4 dark:border-cocoa-800 dark:bg-cocoa-900 dark:focus-visible:ring-offset-cocoa-950"
+                className="group block overflow-hidden rounded-sm border border-cream-200 bg-cream-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-4 dark:border-cocoa-800 dark:bg-cocoa-900 dark:focus-visible:ring-offset-cocoa-950"
               >
                 <img
                   src={portraitSrc}
@@ -192,7 +194,7 @@ export function Hero({ profile }: HeroProps) {
                   href="https://www.facebook.com/ririism3/"
                   target="_blank"
                   rel="noreferrer"
-                  className="underline decoration-cream-300 underline-offset-4 transition-colors hover:text-cocoa-950 hover:decoration-cocoa-600 dark:decoration-cocoa-700 dark:hover:text-cream-100"
+                  className="inline-flex min-h-[28px] items-center py-1.5 underline decoration-cream-300 underline-offset-4 transition-colors hover:text-cocoa-950 hover:decoration-cocoa-600 dark:decoration-cocoa-700 dark:hover:text-cream-100"
                 >
                   Facebook
                 </a>

@@ -7,7 +7,6 @@ import { Footer } from './components/Footer';
 import { Hero } from './components/Hero';
 import { Navbar } from './components/Navbar';
 import { useGlobalShortcuts } from './hooks/useGlobalShortcuts';
-import { ResumeSection } from './components/ResumeSection';
 import { ProjectsSection } from './components/ProjectsSection';
 import { SkillsSection } from './components/SkillsSection';
 import {
@@ -97,12 +96,6 @@ export function App() {
     };
   }, [refreshPortfolio]);
 
-  function openAdmin() {
-    window.location.hash = '#/admin';
-    setInAdmin(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
   function backToPortfolio() {
     window.location.hash = '#top';
     setInAdmin(false);
@@ -133,7 +126,7 @@ export function App() {
     <div className="paper-grid min-h-screen bg-white text-cocoa-950 dark:bg-cocoa-950 dark:text-cream-50">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-cocoa-700 focus:px-4 focus:py-2 focus:text-sm font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-400"
+        className="fixed -top-24 left-4 z-[60] inline-flex min-h-11 items-center rounded-md bg-cocoa-700 px-4 py-2 text-sm font-medium text-white focus:top-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-400"
       >
         Skip to main content
       </a>
@@ -150,15 +143,10 @@ export function App() {
         <AboutSection profile={portfolio.profile} />
         <SkillsSection categories={skillCategories} />
         <ExperienceSection />
-        <ResumeSection
-          profile={portfolio.profile}
-          projects={portfolio.projects}
-          skillCategories={skillCategories}
-        />
         <ContactSection profile={portfolio.profile} backendMode={backendMode} />
       </main>
 
-      <Footer profile={portfolio.profile} onOpenAdmin={openAdmin} />
+      <Footer profile={portfolio.profile} />
     </div>
   );
 }

@@ -27,6 +27,9 @@ interface Geo {
   tr: number;
   tt: number;
   tb: number;
+  pt: number; // top / left of the portrait photo (NaN when absent)
+  pl: number;
+  pr: number;
 }
 
 const GRID = 32;
@@ -51,7 +54,7 @@ function makeTrace(
     if (i === 0 && edgeStart) return;
     nodes.push({ x: p[0], y: p[1], at: cum[i], label: labels[i] });
   });
-  return { pts, cum, len, delay, dur: clamp(len / 650, 0.5, 1.1), phase: 0, nodes, glow: 0 };
+  return { pts, cum, len, delay, dur: clamp(len / 1200, 0.3, 0.65), phase: 0, nodes, glow: 0 };
 }
 
 function buildTraces(g: Geo): Trace[] {
@@ -63,17 +66,33 @@ function buildTraces(g: Geo): Trace[] {
   for (let y = snap(80); y <= g.tt - 14; y += GRID) if (y >= 76) lanes.push(y);
   if (!lanes.length) lanes.push(half(Math.max(76, g.tt - 20)));
 
-  const busY = half(g.tb + 12);
+  // >=24px below the name's line box, so the bus never touches the g descender
+  const busY = half(g.tb + 26);
   const cx = half((g.tl + g.tr) / 2);
   const q1 = half(g.tl + (g.tr - g.tl) * 0.2);
   const q3 = half(g.tl + (g.tr - g.tl) * 0.8);
   const xl = half(Math.max(6, g.tl - 12));
-  const xr = half(Math.min(g.tr + 28, w - 8));
 
-  // Feeders converge under the name and meet at its centre
-  out.push(makeTrace([[0, lanes[0]], [xl, lanes[0]], [xl, busY], [q1, busY], [cx, busY]], 0.1, { 4: 'OUT' }));
-  const laneR = lanes[1] ?? lanes[0];
-  out.push(makeTrace([[w, laneR], [xr, laneR], [xr, busY], [q3, busY], [cx, busY]], 0.22));
+  // Feeders converge under the name and meet at its centre.
+  // Below 640px the name fills the width, so the feeders are skipped to keep it clear.
+  if (w >= 640) {
+    out.push(makeTrace([[0, lanes[0]], [xl, lanes[0]], [xl, busY], [q1, busY], [cx, busY]], 0.05, { 2: 'OUT' }));
+    // Right feeder. Two-column: a rail 16-24px above the portrait, dropping in the gutter beside the name.
+    // Stacked (photo below the text): terminate on a node at the right hero rail instead.
+    const twoCol = isFinite(g.pl) && g.pl > g.tr + 24 && g.pt < g.tb;
+    if (twoCol) {
+      let rail = Math.floor((g.pt - 16 + 0.5) / GRID) * GRID - 0.5;
+      if (g.pt - rail > 24) rail = half(g.pt - 20);
+      rail = Math.max(76.5, rail);
+      const xg = half(clamp((g.tr + g.pl) / 2, g.tr + 12, g.pl - 16));
+      const xe = half(Math.min(g.pr, w - 10));
+      out.push(makeTrace([[xe, rail], [xg, rail], [xg, busY], [q3, busY], [cx, busY]], 0.1, {}, false));
+    } else {
+      const xs = half(clamp(g.tr + 12, 0, w - 10));
+      const laneR = lanes[1] ?? lanes[0];
+      out.push(makeTrace([[xs, laneR], [xs, busY], [q3, busY], [cx, busY]], 0.1, {}, false));
+    }
+  }
 
   // Bottom band: free space below the content
   if (h > 420) {
@@ -82,10 +101,10 @@ function buildTraces(g: Geo): Trace[] {
     const x1 = snap(w * 0.14);
     const x2 = snap(w * 0.38);
     const x3 = snap(w * 0.58);
-    out.push(makeTrace([[0, b1], [x1, b1], [x1, b2], [x2, b2], [x2, b1], [x3, b1]], 0.5, { 1: 'VCC', 3: 'SIG' }));
+    out.push(makeTrace([[0, b1], [x1, b1], [x1, b2], [x2, b2], [x2, b1], [x3, b1]], 0.2, { 1: 'VCC', 3: 'SIG' }));
     const y1 = snap(w * 0.86);
     const y2 = snap(w * 0.74);
-    out.push(makeTrace([[w, b2], [y1, b2], [y1, b1], [y2, b1]], 0.62, { 1: 'GND' }));
+    out.push(makeTrace([[w, b2], [y1, b2], [y1, b1], [y2, b1]], 0.28, { 1: 'GND' }));
   }
 
   out.forEach((t, i) => (t.phase = i * 97));
@@ -118,6 +137,19 @@ function strokeRange(ctx: CanvasRenderingContext2D, t: Trace, a: number, b: numb
     ctx.lineTo(bx, by);
   }
   if (started) ctx.stroke();
+}
+
+function pointAt(t: Trace, s: number): Pt {
+  for (let i = 1; i < t.pts.length; i++) {
+    if (s <= t.cum[i]) {
+      const k = (s - t.cum[i - 1]) / (t.cum[i] - t.cum[i - 1] || 1);
+      return [
+        t.pts[i - 1][0] + (t.pts[i][0] - t.pts[i - 1][0]) * k,
+        t.pts[i - 1][1] + (t.pts[i][1] - t.pts[i - 1][1]) * k,
+      ];
+    }
+  }
+  return t.pts[t.pts.length - 1];
 }
 
 function distToTrace(t: Trace, px: number, py: number) {
@@ -165,7 +197,11 @@ function measureGeo(host: HTMLElement): Geo | null {
       ty = 0;
     }
   }
+  const img = host.querySelector('[data-circuit-photo]')?.getBoundingClientRect();
   return {
+    pt: img ? img.top - hostRect.top - ty : NaN,
+    pl: img ? img.left - hostRect.left : NaN,
+    pr: img ? img.right - hostRect.left : NaN,
     w: hostRect.width,
     h: hostRect.height,
     tl: l - hostRect.left,
@@ -229,7 +265,7 @@ export function CircuitBackdrop() {
           ptr.on && finePointer && !reduce ? clamp(1 - distToTrace(tr, ptr.x, ptr.y) / 150, 0, 1) : 0;
         tr.glow += (target - tr.glow) * ease;
 
-        ctx.globalAlpha = 0.5 + 0.2 * tr.glow;
+        ctx.globalAlpha = 0.6 + 0.2 * tr.glow;
         ctx.strokeStyle = colors.line;
         strokeRange(ctx, tr, 0, drawn);
         if (tr.glow > 0.02) {
@@ -239,12 +275,19 @@ export function CircuitBackdrop() {
         }
 
         if (!reduce && pulseT > 0 && u >= 1) {
-          const pos = (pulseT * 70 + tr.phase) % (tr.len + 160);
-          ctx.globalAlpha = 0.8 * Math.min(1, pulseT / 1.2);
+          const pos = (pulseT * 90 + tr.phase) % (tr.len + 90);
+          ctx.globalAlpha = 0.95 * Math.min(1, pulseT / 0.5);
           ctx.strokeStyle = colors.ink;
-          ctx.lineWidth = 1.5;
-          strokeRange(ctx, tr, Math.max(0, pos - 30), Math.min(tr.len, pos));
+          ctx.lineWidth = 2;
+          strokeRange(ctx, tr, Math.max(0, pos - 64), Math.min(tr.len, pos));
           ctx.lineWidth = 1;
+          if (pos <= tr.len) {
+            const [hx, hy] = pointAt(tr, pos);
+            ctx.fillStyle = colors.ink;
+            ctx.beginPath();
+            ctx.arc(hx, hy, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
 
         for (const n of tr.nodes) {
@@ -294,7 +337,7 @@ export function CircuitBackdrop() {
       const g = measureGeo(host);
       if (!g) return;
       const changed =
-        !geo || ['w', 'h', 'tl', 'tr', 'tt', 'tb'].some((k) => Math.abs(g[k as keyof Geo] - geo![k as keyof Geo]) > 0.5);
+        !geo || ['w', 'h', 'tl', 'tr', 'tt', 'tb', 'pt', 'pl', 'pr'].some((k) => { const a = g[k as keyof Geo]; const b = geo![k as keyof Geo]; return isFinite(a) !== isFinite(b) || Math.abs(a - b) > 0.5; });
       if (!changed) return;
       geo = g;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -303,7 +346,7 @@ export function CircuitBackdrop() {
       const prevGlow = traces.map((t) => t.glow);
       traces = buildTraces(g);
       traces.forEach((t, i) => (t.glow = prevGlow[i] ?? 0));
-      bootEnd = Math.max(...traces.map((t) => t.delay + t.dur)) + 0.1;
+      bootEnd = Math.max(...traces.map((t) => t.delay + t.dur)) + 0.05;
       readColors();
       if (reduce) render(Infinity, 0);
     };
@@ -323,6 +366,9 @@ export function CircuitBackdrop() {
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(host);
+    const photo = host.querySelector('[data-circuit-photo]');
+    if (photo) ro.observe(photo);
+    window.addEventListener('resize', measure);
     document.fonts?.ready.then(measure);
     host.addEventListener('animationend', measure);
 
@@ -349,6 +395,7 @@ export function CircuitBackdrop() {
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      window.removeEventListener('resize', measure);
       io.disconnect();
       mo.disconnect();
       host.removeEventListener('animationend', measure);

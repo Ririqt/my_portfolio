@@ -19,7 +19,7 @@ const VIEWS: { id: ViewMode; label: string }[] = [
 
 const FOCUS =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
-const MONO = 'font-mono text-[11px] uppercase tracking-wide tabular-nums';
+const MONO = 'font-mono text-xs uppercase tracking-wide tabular-nums';
 const LINK = `text-cocoa-700 underline underline-offset-4 hover:text-cocoa-950 dark:text-cocoa-300 dark:hover:text-white ${FOCUS}`;
 
 const idx = (i: number) => `P${String(i + 1).padStart(2, '0')}`;
@@ -195,10 +195,10 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
   }
 
   const chip = (active: boolean) =>
-    `border px-3 py-1.5 text-small transition-colors ${FOCUS} ${
+    `min-h-11 border px-3 py-1.5 text-small transition-[background-color,border-color,box-shadow,color] duration-150 ease-out md:min-h-9 ${FOCUS} ${
       active
-        ? 'border-ink bg-ink font-semibold text-cream-50 dark:text-cocoa-950'
-        : 'border-line-strong text-ink-body hover:bg-cream-100 dark:hover:bg-cocoa-800'
+        ? 'border-ink bg-ink font-semibold text-cream-50 hover:border-cocoa-500 hover:bg-cocoa-600 hover:shadow-[inset_0_-2px_0_var(--color-cocoa-300)] dark:text-cocoa-950 dark:hover:border-cocoa-400 dark:hover:bg-cocoa-300 dark:hover:shadow-[inset_0_-2px_0_var(--color-cocoa-600)]'
+        : 'border-line-strong text-ink-body hover:border-ink hover:bg-cocoa-100 hover:shadow-[inset_0_-2px_0_var(--color-cocoa-500)] dark:hover:border-cocoa-300 dark:hover:bg-cocoa-800'
     }`;
 
   return (
@@ -208,6 +208,7 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
     >
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
         <div className="border-b border-line pb-6">
+          <p className="sec-index" aria-hidden="true">01</p>
           <h2 className="font-display text-section text-ink">Selected Work</h2>
           <p className="mt-3 max-w-[52ch] text-lead text-ink-body">
             Web tools, coursework builds, and interfaces I have designed and shipped.
@@ -227,7 +228,7 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
                 className={chip(category === c)}
               >
                 {c}
-                <span className="ml-1.5 hidden font-mono text-[11px] opacity-80 lg:inline" aria-hidden="true">
+                <span className="ml-1.5 hidden font-mono text-xs opacity-80 lg:inline" aria-hidden="true">
                   {i + 1}
                 </span>
               </button>
@@ -256,7 +257,7 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
                     else e.currentTarget.blur();
                   }
                 }}
-                className={`h-10 w-full border border-line-strong bg-white pl-9 pr-16 text-small text-ink placeholder:text-ink-muted sm:w-64 dark:bg-cocoa-950 ${FOCUS}`}
+                className={`h-11 w-full border border-line-strong bg-white pl-9 pr-16 text-small text-ink placeholder:text-ink-muted md:h-10 sm:w-64 dark:bg-cocoa-950 ${FOCUS}`}
               />
               <span className="absolute right-3 top-1/2 -translate-y-1/2">
                 {query ? (
@@ -296,7 +297,7 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
           </div>
         </div>
 
-        <p className={`mt-4 ${MONO} text-ink-body`} role="status" aria-live="polite">
+        <p className={`mt-6 border-t border-line-strong pt-3 ${MONO} text-ink-body`} role="status" aria-live="polite">
           {String(filtered.length).padStart(2, '0')} / {total} matching
         </p>
 
@@ -319,13 +320,13 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
             </button>
           </div>
         ) : view === 'cards' ? (
-          <div key="cards" className="reveal mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div key="cards" className="reveal mt-6 grid gap-5 md:grid-cols-2">
             {ordered.map((p) => {
               const open = openId === p.id;
               return (
                 <article
                   key={p.id}
-                  className={`flex flex-col border bg-white dark:bg-cocoa-900/80 ${
+                  className={`flex scroll-mt-24 flex-col border bg-white dark:bg-cocoa-900/80 ${
                     open ? 'border-line-strong md:col-span-full' : 'border-line hover:border-line-strong'
                   }`}
                 >
@@ -338,10 +339,10 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
                       </div>
                       <h3
                         id={`title-${p.id}`}
-                        className="mt-3 font-display text-title text-ink after:absolute after:inset-0 after:content-['']"
+                        className="mt-3 font-display text-title text-ink"
                       >
                         <span className="inline-flex items-start gap-2">
-                          {trigger(p)}
+                          {trigger(p, "after:absolute after:inset-0 after:content-['']")}
                           <ChevronDown
                             aria-hidden="true"
                             className={`mt-1.5 h-4 w-4 shrink-0 text-ink-muted transition-transform ${open ? 'rotate-180' : ''}`}
@@ -349,9 +350,9 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
                         </span>
                       </h3>
                       <p className="mt-1.5 text-small text-ink-muted">{p.subtitle}</p>
-                      <p className="mt-4 flex-1 text-small text-ink-body">{p.summary}</p>
-                      <p className="mt-4 font-mono text-xs text-ink-body">{p.tech.join(', ')}</p>
-                      <div className="mt-4 border-t border-line pt-4">{links(p, true)}</div>
+                      <p className="mt-4 text-small text-ink-body">{p.summary}</p>
+                      <p className="mb-4 mt-4 font-mono text-xs text-ink-body">{p.tech.join(', ')}</p>
+                      <div className="mt-auto border-t border-line pt-4">{links(p, true)}</div>
                     </div>
                   </div>
                   {open && panel(p)}

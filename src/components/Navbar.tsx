@@ -8,7 +8,6 @@ const NAV_ITEMS = [
   { id: 'about', label: 'About' },
   { id: 'skills', label: 'Skills' },
   { id: 'experience', label: 'Experience' },
-  { id: 'resume', label: 'Resume' },
   { id: 'contact', label: 'Contact' },
 ] as const;
 
@@ -128,7 +127,7 @@ export function Navbar({ profile, isDark, onToggleTheme }: NavbarProps) {
             download="Mharc_Reinald_Rigos_Resume.pdf"
             className="hidden rounded-md border border-cream-300 bg-white px-3.5 py-1.5 text-small font-medium text-cocoa-950 transition-colors hover:border-cocoa-600 hover:bg-cream-100/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50 md:inline-flex dark:border-cocoa-700 dark:bg-cocoa-950/60 dark:text-cream-50 dark:hover:border-cocoa-400 dark:hover:bg-cocoa-800 dark:focus-visible:ring-offset-cocoa-900"
           >
-            Resume
+            Download Resume
           </a>
 
           <button

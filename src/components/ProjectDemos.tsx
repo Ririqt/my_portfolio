@@ -90,7 +90,7 @@ function CalculatorDemo() {
       className="w-full max-w-[16rem] border border-line-strong bg-cream-50 p-3 dark:bg-cocoa-950"
     >
       <div className="mb-3 border border-line px-3 py-2 text-right font-mono tabular-nums" aria-live="polite">
-        <div className="h-4 text-[11px] text-ink-muted">
+        <div className="h-4 text-xs text-ink-muted">
           {s.op !== null && s.acc !== null ? `${fmt(s.acc)} ${s.op}` : ''}
         </div>
         <output className="block truncate text-xl text-ink">{s.display}</output>
@@ -166,7 +166,7 @@ function SortDemo() {
         })}
       </div>
       <div className="mt-3 flex items-center justify-between gap-3">
-        <p className="font-mono text-[11px] uppercase tabular-nums text-ink-body" aria-live="polite">
+        <p className="font-mono text-xs uppercase tabular-nums text-ink-body" aria-live="polite">
           {done ? 'Sorted' : `Cmp ${j}:${j + 1}`} · Swaps {swaps}
         </p>
         <div className="flex gap-2">
@@ -209,7 +209,7 @@ function UnitDemo() {
           ))}
         </div>
       </div>
-      <p className="mt-2 font-mono text-[11px] uppercase text-ink-muted">Sample reading</p>
+      <p className="mt-2 font-mono text-xs uppercase text-ink-muted">Sample reading</p>
     </div>
   );
 }
@@ -237,7 +237,7 @@ function StackReadout({ tech }: { tech: string[] }) {
           </li>
         ))}
       </ol>
-      <p className="mt-3 font-mono text-[11px] uppercase tabular-nums text-ink-body" aria-live="polite">
+      <p className="mt-3 font-mono text-xs uppercase tabular-nums text-ink-body" aria-live="polite">
         Node {String(sel + 1).padStart(2, '0')}/{String(tech.length).padStart(2, '0')} · {tech[sel]}
       </p>
     </div>
@@ -250,7 +250,7 @@ export function ProjectDemo({ project }: { project: ProjectItem }) {
   const label = project.visualType === 'calculator' ? 'Live demo' : 'Interactive preview';
   return (
     <div>
-      <p className="mb-3 font-mono text-[11px] uppercase tracking-wide text-ink-muted">{label}</p>
+      <p className="mb-3 font-mono text-xs uppercase tracking-wide text-ink-muted">{label}</p>
       <div className="flex flex-col gap-5">
         {project.visualType === 'calculator' && <CalculatorDemo />}
         {project.visualType === 'windsurf' && <SortDemo />}
