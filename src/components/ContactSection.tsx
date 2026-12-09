@@ -172,7 +172,7 @@ export function ContactSection({ profile, backendMode }: ContactSectionProps) {
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16 xl:gap-20">
           <div className="lg:col-span-5">
-            <p className="sec-index" aria-hidden="true">06</p>
+            <p className="sec-index" aria-hidden="true">05</p>
             <h2 className="font-display text-section text-ink">
               Get in Touch
             </h2>
@@ -323,7 +323,7 @@ export function ContactSection({ profile, backendMode }: ContactSectionProps) {
                 required
                 value={form.subject}
                 onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                placeholder="Internship opportunity or project inquiry…"
+                placeholder="Internship or project inquiry…"
                 className="mt-1.5 block w-full rounded-sm border border-cream-300 bg-white px-3.5 py-2.5 text-base text-cocoa-950 transition-colors placeholder:text-ink-muted focus-visible:border-cocoa-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600/30 dark:border-cocoa-700 dark:bg-cocoa-950 dark:text-white dark:focus-visible:border-cocoa-400"
               />
             </div>
