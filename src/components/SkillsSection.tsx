@@ -19,6 +19,7 @@ export function SkillsSection({ categories }: SkillsSectionProps) {
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
         <div className="flex flex-col justify-between gap-6 border-b border-cream-200 pb-6 md:flex-row md:items-end dark:border-cocoa-800">
           <div className="max-w-lg">
+            <p className="sec-index" aria-hidden="true">03</p>
             <h2 className="font-display text-section text-ink">
               Technical Skills
             </h2>
@@ -30,7 +31,7 @@ export function SkillsSection({ categories }: SkillsSectionProps) {
           <div
             role="tablist"
             aria-label="Skill categories"
-            className="flex shrink-0 flex-nowrap items-center justify-between gap-1.5 overflow-x-auto sm:justify-start sm:gap-5"
+            className="flex shrink-0 flex-nowrap items-center justify-between gap-1.5 overflow-x-auto sm:justify-start sm:gap-3"
           >
             {categories.map((category) => {
               const isSelected = category.id === activeCategory.id;
@@ -41,10 +42,10 @@ export function SkillsSection({ categories }: SkillsSectionProps) {
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => setActiveId(category.id)}
-                  className={`relative min-h-9 shrink-0 whitespace-nowrap py-1.5 text-xs tracking-[-0.02em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 sm:text-small sm:tracking-normal dark:focus-visible:ring-offset-cocoa-950 ${
+                  className={`relative min-h-9 shrink-0 whitespace-nowrap px-2 py-1.5 text-xs tracking-[-0.02em] transition-[background-color,color] duration-150 ease-out before:absolute before:inset-x-0 before:bottom-0 before:h-px before:origin-left before:scale-x-0 before:bg-cocoa-700 before:transition-transform before:duration-150 before:ease-out hover:before:scale-x-100 dark:before:bg-cocoa-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 sm:text-small sm:tracking-normal dark:focus-visible:ring-offset-cocoa-950 ${
                     isSelected
                       ? 'font-semibold text-cocoa-950 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-cocoa-700 dark:text-white dark:after:bg-cocoa-300'
-                      : 'text-ink-muted hover:text-cocoa-950 dark:hover:text-white'
+                      : 'text-ink-muted hover:bg-cocoa-100 hover:text-cocoa-950 dark:hover:bg-cocoa-800 dark:hover:text-white'
                   }`}
                 >
                   {category.label}

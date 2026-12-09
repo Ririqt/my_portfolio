@@ -195,10 +195,10 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
   }
 
   const chip = (active: boolean) =>
-    `min-h-11 border px-3 py-1.5 text-small transition-colors md:min-h-9 ${FOCUS} ${
+    `min-h-11 border px-3 py-1.5 text-small transition-[background-color,border-color,box-shadow,color] duration-150 ease-out md:min-h-9 ${FOCUS} ${
       active
-        ? 'border-ink bg-ink font-semibold text-cream-50 dark:text-cocoa-950'
-        : 'border-line-strong text-ink-body hover:bg-cream-100 dark:hover:bg-cocoa-800'
+        ? 'border-ink bg-ink font-semibold text-cream-50 hover:bg-cocoa-700 dark:hover:bg-cocoa-200 dark:text-cocoa-950'
+        : 'border-line-strong text-ink-body hover:border-ink hover:bg-cocoa-100 hover:shadow-[inset_0_-2px_0_var(--color-cocoa-500)] dark:hover:border-cocoa-300 dark:hover:bg-cocoa-800'
     }`;
 
   return (
@@ -208,6 +208,7 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
     >
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
         <div className="border-b border-line pb-6">
+          <p className="sec-index" aria-hidden="true">01</p>
           <h2 className="font-display text-section text-ink">Selected Work</h2>
           <p className="mt-3 max-w-[52ch] text-lead text-ink-body">
             Web tools, coursework builds, and interfaces I have designed and shipped.
@@ -325,7 +326,7 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
               return (
                 <article
                   key={p.id}
-                  className={`flex flex-col border bg-white dark:bg-cocoa-900/80 ${
+                  className={`flex scroll-mt-24 flex-col border bg-white dark:bg-cocoa-900/80 ${
                     open ? 'border-line-strong md:col-span-full' : 'border-line hover:border-line-strong'
                   }`}
                 >
