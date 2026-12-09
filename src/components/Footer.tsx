@@ -2,10 +2,9 @@ import type { PortfolioProfileData } from '../lib/api';
 
 interface FooterProps {
   profile: PortfolioProfileData;
-  onOpenAdmin: () => void;
 }
 
-export function Footer({ profile, onOpenAdmin }: FooterProps) {
+export function Footer({ profile }: FooterProps) {
   const year = new Date().getFullYear();
 
   return (
@@ -21,7 +20,7 @@ export function Footer({ profile, onOpenAdmin }: FooterProps) {
               href={profile.socials.github}
               target="_blank"
               rel="noreferrer"
-              className="transition-colors hover:text-cocoa-950 dark:hover:text-white"
+              className="inline-flex min-h-[28px] items-center py-1 transition-colors hover:text-cocoa-950 dark:hover:text-white"
             >
               GitHub
             </a>
@@ -31,27 +30,20 @@ export function Footer({ profile, onOpenAdmin }: FooterProps) {
               href={profile.socials.linkedin}
               target="_blank"
               rel="noreferrer"
-              className="transition-colors hover:text-cocoa-950 dark:hover:text-white"
+              className="inline-flex min-h-[28px] items-center py-1 transition-colors hover:text-cocoa-950 dark:hover:text-white"
             >
               LinkedIn
             </a>
           )}
           <a
             href={`mailto:${profile.email}`}
-            className="transition-colors hover:text-cocoa-950 dark:hover:text-white"
+            className="inline-flex min-h-[28px] items-center py-1 transition-colors hover:text-cocoa-950 dark:hover:text-white"
           >
             Email
           </a>
-          <button
-            type="button"
-            onClick={onOpenAdmin}
-            className="text-cocoa-500 transition-colors hover:text-cocoa-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 dark:text-cocoa-400 dark:hover:text-white dark:focus-visible:ring-offset-cocoa-950"
-          >
-            Admin
-          </button>
           <a
             href="#top"
-            className="font-medium text-cocoa-900 underline decoration-cream-300 underline-offset-4 transition-colors hover:decoration-cocoa-700 dark:text-cream-100 dark:decoration-cocoa-700"
+            className="inline-flex min-h-[28px] items-center py-1 font-medium text-cocoa-900 underline decoration-cream-300 underline-offset-4 transition-colors hover:decoration-cocoa-700 dark:text-cream-100 dark:decoration-cocoa-700"
           >
             Back to top
           </a>

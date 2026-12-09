@@ -214,7 +214,7 @@ export function ContactSection({ profile, backendMode }: ContactSectionProps) {
                     href={profile.socials.github}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-cocoa-800 underline decoration-cream-300 underline-offset-4 transition-colors hover:text-cocoa-600 dark:text-cream-100 dark:decoration-cocoa-700"
+                    className="inline-flex min-h-[28px] items-center py-1.5 text-cocoa-800 underline decoration-cream-300 underline-offset-4 transition-colors hover:text-cocoa-600 dark:text-cream-100 dark:decoration-cocoa-700"
                   >
                     GitHub
                   </a>
@@ -224,7 +224,7 @@ export function ContactSection({ profile, backendMode }: ContactSectionProps) {
                     href={profile.socials.linkedin}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-cocoa-800 underline decoration-cream-300 underline-offset-4 transition-colors hover:text-cocoa-600 dark:text-cream-100 dark:decoration-cocoa-700"
+                    className="inline-flex min-h-[28px] items-center py-1.5 text-cocoa-800 underline decoration-cream-300 underline-offset-4 transition-colors hover:text-cocoa-600 dark:text-cream-100 dark:decoration-cocoa-700"
                   >
                     LinkedIn
                   </a>
@@ -233,7 +233,7 @@ export function ContactSection({ profile, backendMode }: ContactSectionProps) {
                   href="https://www.facebook.com/ririism3/"
                   target="_blank"
                   rel="noreferrer"
-                  className="text-cocoa-800 underline decoration-cream-300 underline-offset-4 transition-colors hover:text-cocoa-600 dark:text-cream-100 dark:decoration-cocoa-700"
+                  className="inline-flex min-h-[28px] items-center py-1.5 text-cocoa-800 underline decoration-cream-300 underline-offset-4 transition-colors hover:text-cocoa-600 dark:text-cream-100 dark:decoration-cocoa-700"
                 >
                   Facebook
                 </a>
@@ -362,14 +362,14 @@ export function ContactSection({ profile, backendMode }: ContactSectionProps) {
               )}
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
               <p className="text-meta text-ink-muted">
                 Usually responds within 1–2 days.
               </p>
               <button
                 type="submit"
                 disabled={status === 'submitting'}
-                className="inline-flex items-center justify-center rounded-md bg-cocoa-700 px-5 py-2.5 text-small font-medium text-white transition-colors hover:bg-cocoa-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-cocoa-400 dark:text-cocoa-950 dark:hover:bg-cocoa-300 dark:focus-visible:ring-offset-cocoa-900"
+                className="inline-flex w-full items-center justify-center rounded-md bg-cocoa-700 px-5 py-2.5 text-small font-medium text-white transition-colors hover:bg-cocoa-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto dark:bg-cocoa-400 dark:text-cocoa-950 dark:hover:bg-cocoa-300 dark:focus-visible:ring-offset-cocoa-900"
               >
                 {status === 'submitting' ? 'Sending…' : 'Send Message'}
               </button>

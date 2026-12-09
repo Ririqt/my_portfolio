@@ -128,6 +128,7 @@ export function subscribePortfolioUpdates(onUpdate: () => void): () => void {
 }
 
 export const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined) || '/api';
+export const PHP_API_ENABLED = import.meta.env.VITE_ENABLE_PHP_API === 'true';
 
 export function getDefaultPortfolioSnapshot(): PortfolioSnapshot {
   let skillId = 1;
@@ -300,6 +301,18 @@ export async function fetchPublicPortfolio(): Promise<{
   mode: BackendMode;
   snapshot: PortfolioSnapshot;
 }> {
+  if (!PHP_API_ENABLED) {
+    const preview = loadPreviewStore();
+    return {
+      mode: 'preview',
+      snapshot: {
+        profile: preview.profile,
+        skills: preview.skills,
+        projects: preview.projects,
+      },
+    };
+  }
+
   try {
     const data = await apiFetch<{
       seeded: boolean;
