@@ -11,6 +11,7 @@ export function ExperienceSection() {
           {/* Work Experience */}
           <div className="grid gap-6 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-4">
+              <p className="sec-index" aria-hidden="true">04</p>
               <h2 className="font-display text-section text-ink">
                 Experience
               </h2>

@@ -172,6 +172,7 @@ export function ContactSection({ profile, backendMode }: ContactSectionProps) {
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16 xl:gap-20">
           <div className="lg:col-span-5">
+            <p className="sec-index" aria-hidden="true">06</p>
             <h2 className="font-display text-section text-ink">
               Get in Touch
             </h2>
@@ -192,7 +193,7 @@ export function ContactSection({ profile, backendMode }: ContactSectionProps) {
                 <button
                   type="button"
                   onClick={handleCopyEmail}
-                  className="rounded-md border border-cream-300 bg-white px-3 py-1.5 text-meta font-medium text-cocoa-900 transition-colors hover:border-cocoa-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 dark:border-cocoa-700 dark:bg-cocoa-900 dark:text-cream-100 dark:hover:border-cocoa-400 dark:focus-visible:ring-offset-cocoa-950"
+                  className="rounded-sm border border-cream-300 bg-white px-3 py-1.5 text-meta font-medium text-cocoa-900 transition-colors hover:border-cocoa-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 dark:border-cocoa-700 dark:bg-cocoa-900 dark:text-cream-100 dark:hover:border-cocoa-400 dark:focus-visible:ring-offset-cocoa-950"
                 >
                   {copied ? 'Copied' : 'Copy Email'}
                 </button>
@@ -244,7 +245,7 @@ export function ContactSection({ profile, backendMode }: ContactSectionProps) {
           <form
             onSubmit={handleSubmit}
             noValidate
-            className="rounded-xl border border-cream-200 bg-white p-6 sm:p-8 lg:col-span-7 dark:border-cocoa-800 dark:bg-cocoa-900/80"
+            className="rounded-sm border border-cream-200 bg-white p-6 sm:p-8 lg:col-span-7 dark:border-cocoa-800 dark:bg-cocoa-900/80"
           >
             {/* Hidden honeypot field for spam bots */}
             <div className="hidden" aria-hidden="true">
@@ -278,7 +279,7 @@ export function ContactSection({ profile, backendMode }: ContactSectionProps) {
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   placeholder="Alex Santos…"
-                  className="mt-1.5 block w-full rounded-md border border-cream-300 bg-white px-3.5 py-2.5 text-base text-cocoa-950 transition-colors placeholder:text-ink-muted focus-visible:border-cocoa-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600/30 dark:border-cocoa-700 dark:bg-cocoa-950 dark:text-white dark:focus-visible:border-cocoa-400"
+                  className="mt-1.5 block w-full rounded-sm border border-cream-300 bg-white px-3.5 py-2.5 text-base text-cocoa-950 transition-colors placeholder:text-ink-muted focus-visible:border-cocoa-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600/30 dark:border-cocoa-700 dark:bg-cocoa-950 dark:text-white dark:focus-visible:border-cocoa-400"
                 />
               </div>
 
@@ -301,7 +302,7 @@ export function ContactSection({ profile, backendMode }: ContactSectionProps) {
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
                   placeholder="alex@company.com…"
-                  className="mt-1.5 block w-full rounded-md border border-cream-300 bg-white px-3.5 py-2.5 text-base text-cocoa-950 transition-colors placeholder:text-ink-muted focus-visible:border-cocoa-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600/30 dark:border-cocoa-700 dark:bg-cocoa-950 dark:text-white dark:focus-visible:border-cocoa-400"
+                  className="mt-1.5 block w-full rounded-sm border border-cream-300 bg-white px-3.5 py-2.5 text-base text-cocoa-950 transition-colors placeholder:text-ink-muted focus-visible:border-cocoa-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600/30 dark:border-cocoa-700 dark:bg-cocoa-950 dark:text-white dark:focus-visible:border-cocoa-400"
                 />
               </div>
             </div>
@@ -323,7 +324,7 @@ export function ContactSection({ profile, backendMode }: ContactSectionProps) {
                 value={form.subject}
                 onChange={(e) => setForm({ ...form, subject: e.target.value })}
                 placeholder="Internship opportunity or project inquiry…"
-                className="mt-1.5 block w-full rounded-md border border-cream-300 bg-white px-3.5 py-2.5 text-base text-cocoa-950 transition-colors placeholder:text-ink-muted focus-visible:border-cocoa-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600/30 dark:border-cocoa-700 dark:bg-cocoa-950 dark:text-white dark:focus-visible:border-cocoa-400"
+                className="mt-1.5 block w-full rounded-sm border border-cream-300 bg-white px-3.5 py-2.5 text-base text-cocoa-950 transition-colors placeholder:text-ink-muted focus-visible:border-cocoa-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600/30 dark:border-cocoa-700 dark:bg-cocoa-950 dark:text-white dark:focus-visible:border-cocoa-400"
               />
             </div>
 
@@ -343,7 +344,7 @@ export function ContactSection({ profile, backendMode }: ContactSectionProps) {
                 value={form.message}
                 onChange={(e) => setForm({ ...form, message: e.target.value })}
                 placeholder="Share a few details about the role, team, or project…"
-                className="mt-1.5 block w-full resize-y rounded-md border border-cream-300 bg-white px-3.5 py-2.5 text-base text-cocoa-950 transition-colors placeholder:text-ink-muted focus-visible:border-cocoa-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600/30 dark:border-cocoa-700 dark:bg-cocoa-950 dark:text-white dark:focus-visible:border-cocoa-400"
+                className="mt-1.5 block w-full resize-y rounded-sm border border-cream-300 bg-white px-3.5 py-2.5 text-base text-cocoa-950 transition-colors placeholder:text-ink-muted focus-visible:border-cocoa-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600/30 dark:border-cocoa-700 dark:bg-cocoa-950 dark:text-white dark:focus-visible:border-cocoa-400"
               />
             </div>
 
@@ -351,7 +352,7 @@ export function ContactSection({ profile, backendMode }: ContactSectionProps) {
               {feedback && (
                 <p
                   role={status === 'error' ? 'alert' : 'status'}
-                  className={`rounded-md border px-3.5 py-2.5 text-small font-medium ${
+                  className={`rounded-sm border px-3.5 py-2.5 text-small font-medium ${
                     status === 'error'
                       ? 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-950/40 dark:text-rose-200'
                       : 'border-cream-300 bg-cream-50 text-cocoa-900 dark:border-cocoa-700 dark:bg-cocoa-800/70 dark:text-cream-100'
@@ -369,7 +370,7 @@ export function ContactSection({ profile, backendMode }: ContactSectionProps) {
               <button
                 type="submit"
                 disabled={status === 'submitting'}
-                className="inline-flex w-full items-center justify-center rounded-md bg-cocoa-700 px-5 py-2.5 text-small font-medium text-white transition-colors hover:bg-cocoa-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto dark:bg-cocoa-400 dark:text-cocoa-950 dark:hover:bg-cocoa-300 dark:focus-visible:ring-offset-cocoa-900"
+                className="inline-flex w-full items-center justify-center rounded-sm bg-cocoa-700 px-5 py-2.5 text-small font-medium text-white transition-colors hover:bg-cocoa-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto dark:bg-cocoa-400 dark:text-cocoa-950 dark:hover:bg-cocoa-300 dark:focus-visible:ring-offset-cocoa-900"
               >
                 {status === 'submitting' ? 'Sending…' : 'Send Message'}
               </button>

@@ -132,6 +132,7 @@ export function ResumeSection({ profile, projects, skillCategories }: ResumeSect
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
         {/* Toolbar (screen only) */}
         <div className="print:hidden">
+          <p className="sec-index" aria-hidden="true">05</p>
           <h2 id="resume-title" className="font-display text-section text-ink">
             Resume
           </h2>
@@ -145,10 +146,10 @@ export function ResumeSection({ profile, projects, skillCategories }: ResumeSect
                     type="button"
                     aria-pressed={lens === l.id}
                     onClick={() => setLens(l.id)}
-                    className={`-ml-px min-h-11 border border-line-strong px-3 py-1.5 text-small first:ml-0 md:min-h-9 ${FOCUS} ${
+                    className={`-ml-px min-h-11 border border-line-strong px-3 py-1.5 text-small transition-[background-color,border-color,box-shadow,color] duration-150 ease-out first:ml-0 md:min-h-9 ${FOCUS} ${
                       lens === l.id
-                        ? 'bg-ink font-semibold text-cream-50 dark:text-cocoa-950'
-                        : 'text-ink-body hover:bg-cream-100 dark:hover:bg-cocoa-800'
+                        ? 'bg-ink font-semibold text-cream-50 hover:bg-cocoa-700 dark:hover:bg-cocoa-200 dark:text-cocoa-950'
+                        : 'text-ink-body hover:border-ink hover:bg-cocoa-100 hover:shadow-[inset_0_-2px_0_var(--color-cocoa-500)] dark:hover:border-cocoa-300 dark:hover:bg-cocoa-800'
                     }`}
                   >
                     {l.label}
