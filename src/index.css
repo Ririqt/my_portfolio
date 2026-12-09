@@ -78,7 +78,7 @@
 :root {
   --ink: #1b120d;
   --ink-body: #44352b;
-  --ink-muted: #6e5c50;
+  --ink-muted: #59473c;
 
   /* Paper schematic: 1px linework, graph grid, focus ring (all >= 3:1 non-text, ink >= 4.5:1) */
   --line: #d1c4b6;
@@ -91,7 +91,7 @@
 .dark {
   --ink: #fcfaf8;
   --ink-body: #dcd1c6;
-  --ink-muted: #ac9b8d;
+  --ink-muted: #bfb0a3;
 
   --line: #4c2c18;
   --line-strong: #a67852;

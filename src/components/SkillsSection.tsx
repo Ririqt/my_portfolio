@@ -30,7 +30,7 @@ export function SkillsSection({ categories }: SkillsSectionProps) {
           <div
             role="tablist"
             aria-label="Skill categories"
-            className="flex shrink-0 flex-wrap gap-x-5 gap-y-2 md:flex-nowrap"
+            className="flex shrink-0 flex-nowrap items-center justify-between gap-1.5 overflow-x-auto sm:justify-start sm:gap-5"
           >
             {categories.map((category) => {
               const isSelected = category.id === activeCategory.id;
@@ -41,7 +41,7 @@ export function SkillsSection({ categories }: SkillsSectionProps) {
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => setActiveId(category.id)}
-                  className={`relative whitespace-nowrap py-1.5 text-small transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-cocoa-950 ${
+                  className={`relative min-h-9 shrink-0 whitespace-nowrap py-1.5 text-xs tracking-[-0.02em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 sm:text-small sm:tracking-normal dark:focus-visible:ring-offset-cocoa-950 ${
                     isSelected
                       ? 'font-semibold text-cocoa-950 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-cocoa-700 dark:text-white dark:after:bg-cocoa-300'
                       : 'text-ink-muted hover:text-cocoa-950 dark:hover:text-white'

@@ -53,11 +53,22 @@ const FOCUS =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 const MONO = 'font-mono text-xs uppercase tracking-wide tabular-nums';
 
-function Marker({ match }: { match: boolean }) {
+function Marker({ match, topAligned = false }: { match: boolean; topAligned?: boolean }) {
   return (
-    <span className="flex shrink-0 items-center gap-1.5 print:hidden" aria-hidden={!match}>
-      <span className={`h-[9px] w-[9px] border border-line-strong ${match ? 'bg-ink' : ''}`} />
-      {match && <span className={`${MONO} text-ink`}>Match</span>}
+    <span
+      className={`inline-flex shrink-0 items-center gap-1.5 print:hidden ${
+        topAligned ? (match ? 'mt-[0.35em]' : 'mt-[0.72em]') : ''
+      }`}
+      aria-hidden={!match}
+    >
+      {match ? (
+        <>
+          <span className="h-[7px] w-[7px] bg-ink" />
+          <span className={`${MONO} text-ink`}>Match</span>
+        </>
+      ) : (
+        <span className="h-[1.5px] w-2 bg-line-strong" />
+      )}
     </span>
   );
 }
@@ -170,11 +181,11 @@ export function ResumeSection({ profile, projects, skillCategories }: ResumeSect
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:flex sm:flex-wrap">
               <button
                 type="button"
                 onClick={() => window.print()}
-                className={`${btn} bg-ink text-cream-50 hover:opacity-90 dark:text-cocoa-950`}
+                className={`${btn} w-full justify-center bg-ink text-cream-50 hover:opacity-90 sm:w-auto dark:text-cocoa-950`}
               >
                 <Printer className="h-4 w-4" aria-hidden="true" />
                 Print / PDF
@@ -182,7 +193,7 @@ export function ResumeSection({ profile, projects, skillCategories }: ResumeSect
               <a
                 href={resumeHref}
                 download="Mharc_Reinald_Rigos_Resume.pdf"
-                className={`${btn} text-ink hover:bg-cream-100 dark:hover:bg-cocoa-800`}
+                className={`${btn} w-full justify-center text-ink hover:bg-cream-100 sm:w-auto dark:hover:bg-cocoa-800`}
               >
                 Download Resume
               </a>
@@ -281,7 +292,7 @@ export function ResumeSection({ profile, projects, skillCategories }: ResumeSect
                       {rows.map(({ item: s, match }) => (
                         <li key={s.name} className={`text-small ${match ? 'border-l-2 border-ink pl-2' : ''}`}>
                           <div className="flex items-start gap-2">
-                            <Marker match={match} />
+                            <Marker match={match} topAligned />
                             <span className="min-w-0 text-ink">{s.name}</span>
                             <span className={`ml-auto shrink-0 ${MONO} text-ink-body`}>{s.level}</span>
                           </div>
@@ -334,7 +345,7 @@ export function ResumeSection({ profile, projects, skillCategories }: ResumeSect
                 {certRows.map(({ item: c, match }) => (
                   <li key={c.title} className={`resume-entry ${match ? 'border-l-2 border-ink pl-3' : ''}`}>
                     <div className="flex items-start gap-2">
-                      <Marker match={match} />
+                      <Marker match={match} topAligned />
                       <span className="min-w-0 text-small font-semibold text-ink">{c.title}</span>
                     </div>
                     <p className={`${MONO} text-ink-body`}>{c.date}</p>

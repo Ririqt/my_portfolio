@@ -28,10 +28,10 @@ export function Hero({ profile }: HeroProps) {
               {profile.headlineSummary}
             </p>
 
-            <div className="mt-9 flex flex-wrap items-center gap-4">
+            <div className="mt-9 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-center sm:gap-4">
               <a
                 href="#projects"
-                className="inline-flex items-center justify-center rounded-md bg-cocoa-700 px-6 py-3 text-base font-medium text-white transition-colors hover:bg-cocoa-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 dark:bg-cocoa-400 dark:text-cocoa-950 dark:hover:bg-cocoa-300 dark:focus-visible:ring-offset-cocoa-950"
+                className="inline-flex w-full items-center justify-center rounded-md bg-cocoa-700 px-6 py-3 text-base font-medium text-white transition-colors hover:bg-cocoa-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 sm:w-auto dark:bg-cocoa-400 dark:text-cocoa-950 dark:hover:bg-cocoa-300 dark:focus-visible:ring-offset-cocoa-950"
               >
                 View Selected Work
               </a>
@@ -39,7 +39,7 @@ export function Hero({ profile }: HeroProps) {
               <a
                 href={resumeHref}
                 download="Mharc_Reinald_Rigos_Resume.pdf"
-                className="inline-flex items-center justify-center rounded-md border border-cream-300 bg-white px-6 py-3 text-base font-medium text-cocoa-900 transition-colors hover:border-cocoa-600 hover:bg-cream-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 dark:border-cocoa-700 dark:bg-transparent dark:text-cream-100 dark:hover:border-cocoa-400 dark:hover:bg-cocoa-900 dark:focus-visible:ring-offset-cocoa-950"
+                className="inline-flex w-full items-center justify-center rounded-md border border-cream-300 bg-white px-6 py-3 text-base font-medium text-cocoa-900 transition-colors hover:border-cocoa-600 hover:bg-cream-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-600 focus-visible:ring-offset-2 sm:w-auto dark:border-cocoa-700 dark:bg-transparent dark:text-cream-100 dark:hover:border-cocoa-400 dark:hover:bg-cocoa-900 dark:focus-visible:ring-offset-cocoa-950"
               >
                 Download Resume
               </a>
@@ -193,7 +193,7 @@ export function Hero({ profile }: HeroProps) {
                   href="https://www.facebook.com/ririism3/"
                   target="_blank"
                   rel="noreferrer"
-                  className="underline decoration-cream-300 underline-offset-4 transition-colors hover:text-cocoa-950 hover:decoration-cocoa-600 dark:decoration-cocoa-700 dark:hover:text-cream-100"
+                  className="inline-flex min-h-[28px] items-center py-1.5 underline decoration-cream-300 underline-offset-4 transition-colors hover:text-cocoa-950 hover:decoration-cocoa-600 dark:decoration-cocoa-700 dark:hover:text-cream-100"
                 >
                   Facebook
                 </a>
