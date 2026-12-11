@@ -1,0 +1,6 @@
+# Static Vite site only. Keep secrets and the PHP backend out of the upload.
+/api
+/database
+/dist
+/.agents
+/.claude
