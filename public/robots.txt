@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://myportfolio-mu-tawny-39.vercel.app/sitemap.xml
+Sitemap: https://rei-rigos.vercel.app/sitemap.xml
